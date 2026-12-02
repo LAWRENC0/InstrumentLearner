@@ -146,3 +146,14 @@ Lower priority (useful, but narrower): the UFU choro analysis, the USP partido-a
 ## Next step
 
 Once the manual files are in place, the plan is to read the sources topic by topic and use them to check, correct and enrich the General theory file, then add genre topics (jazz, blues, samba and bossa nova, Afro-Cuban, flamenco, gospel, funk) with citations back to this catalogue.
+
+## Videos
+
+Read through YouTube captions (mostly automatic, so wording was checked against the sense). Transcripts are not stored in the repo. Ideas are summarised in our own words and linked with timestamps.
+
+| Title | Author | Link |
+| --- | --- | --- |
+| How to Play High Notes on the Trumpet | Chris Coletti, tonebase Brass | [video](https://youtu.be/gl277WWoUHw) |
+| The #1 Tongue Position Mistake | John Dante | [video](https://youtu.be/LGg2byID3Xs) |
+| How To Form a Trumpet Embouchure in Four Steps | Charlie Porter | [video](https://youtu.be/lLE_-ly8hrQ) |
+| Trumpet A-Z, season 1 (26 videos) | Bryan Davis, Airflow Music | [playlist](https://youtube.com/playlist?list=PLuD-WY6dSa_bCxzcq468kK3XVcE2Wb8A7) |

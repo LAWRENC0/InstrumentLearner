@@ -6,6 +6,7 @@ import PianoTrainer from './components/PianoTrainer';
 import EarTraining from './components/EarTraining';
 import TheoryBrowser from './components/TheoryBrowser';
 import ChordBuilder from './components/ChordBuilder';
+import GuitarTuner from './components/GuitarTuner';
 import BottomSheet from './components/BottomSheet';
 import { parseNoteName } from './utils/noteInput';
 import { useShowFretNumbers } from './utils/preferences';
@@ -537,6 +538,8 @@ function App() {
           <TheoryBrowser />
         ) : trainer.mode === 'Chord Builder' ? (
           <ChordBuilder key="guitar-builder" instrument="guitar" />
+        ) : trainer.mode === 'Tuner' ? (
+          <GuitarTuner />
         ) : (
           <GuitarTrainer
             {...trainer}

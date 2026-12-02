@@ -48,45 +48,131 @@ Exercise: play open partials 2 to 6 (lip slurs, no valves) and tune each one wit
 ## Embouchure: the lip setup
 @group Embouchure and air
 
-- The **embouchure** is the set of lip, jaw and facial muscles that controls the buzz. It is the single most important skill on the trumpet.
-- Mouthpiece placement: the rim sits on the lips with the upper lip and lower lip sharing the pressure. Many players place more of the mouthpiece on the upper lip; the exact ratio varies from player to player.
-- Lip aperture: the opening between the lips when they buzz. A smaller aperture gives higher pitch with more resistance; a larger one gives lower pitch and more air.
-- The corners (the sides of the mouth) hold the embouchure firm. A firm but not tight corner gives the most stable tone.
-- **Disputed:** whether the lips should be centred on the mouthpiece or placed with more upper lip. Sources disagree. Centred placement is common in many schools; upper-lip placement is also used by many professional players. Choose the setup that gives you a stable, centred tone and a clear attack.
+- The **embouchure** is the lips and the facial muscles around them. They hold a seal with the mouthpiece and leave a small opening, the **aperture**, for the air.
+- **Two separate jobs** (Porter): the **set** (how the lips are prepared) and the **transition** (how you move between notes). A good set can be ruined by bad movement.
+- **Ready to vibrate:** like a drum head or a guitar string, the lips should be flat and slightly taut, held still at the rim and free in the middle.
 
-Exercise: buzz on the mouthpiece alone, starting with a low, relaxed buzz. Find the most stable buzz at a medium volume, then hold it for 30 seconds. Repeat each day, and do not force the pitch.
+### The four-step set (Charlie Porter)
+
+Learn it on a visualizer (a ring the size of the rim; a scissor handle works), then the mouthpiece, then the trumpet.
+1. **Hide the red.** Teeth lightly touching, press the lips together so the red part disappears. Do not curl the lips over the teeth.
+2. **Seal.** Place the ring with firm, painless pressure, equal on the upper and lower teeth. Do not open the lips while placing it.
+3. **Pull apart.** With the pressure kept, pull the upper lip up and the lower lip down. Exaggerate at first, then use about 3 to 6 mm. The pressure holds the opening in place.
+4. **Wet the centre once**, breathe through the corners and blow.
+
+Test: you should get **air alone** first, then a buzz from the same setting. A rattle in the air means the lips still touch. Air but no buzz means they are too far apart.
+
+Avoid in step 3:
+- Opening the jaw without moving the lips on the rim.
+- Stretching sideways (the "smile" embouchure).
+- Puckering forward.
+
+### Points of agreement and disagreement
+
+- Porter and Davis agree: the rim should sit **outside the red** of the lips, and the lips should not be pinched together at the centre.
+- Davis's ideal: support at the corners, a relaxed centre. He rarely advises changing an embouchure, and sees most "chop problems" as air problems.
+- **Disputed:** placement. Davis accepts more upper lip, more lower lip, or off-centre. Porter teaches equal weight on both rows of teeth. Centred placement and more upper lip both have professional users.
+- **Notes should start with air** ("foo"), not by the lips bursting open ("poo"). Otherwise the lips and the tongue both articulate, and the attack is unclear.
+
+Exercise: do the four steps five times on the visualizer for each time on the mouthpiece. Each time, check air alone, then air into buzz.
+
+Exercise: on the visualizer, with air only, move from a wide opening to a small one and back without bunching the chin.
+
+Sources: Charlie Porter, How To Form a Trumpet Embouchure in Four Steps ([steps 1 and 2](https://youtu.be/lLE_-ly8hrQ?t=730), [step 3](https://youtu.be/lLE_-ly8hrQ?t=1084), [step 4](https://youtu.be/lLE_-ly8hrQ?t=1274), [starting notes with air](https://youtu.be/lLE_-ly8hrQ?t=1804)); Bryan Davis, Trumpet A-Z ([E for Embouchure](https://youtu.be/g5s4tkbCyOI?t=121)).
 
 ## Air and breath support
 @group Embouchure and air
 
-- Breath support comes from the diaphragm and the lower abdomen, not the chest or shoulders. Breathe low: the stomach expands and the ribs widen.
-- Air speed controls pitch as much as the lips do. Faster air moves the note up through the partials; slower air moves it down.
-- Blow a steady stream of air, not a burst. The pressure should feel supported, not pushed.
-- Corner breathing: taking a quick breath through the corners of the mouth (the sides) when the lips are on the mouthpiece is a technique used in some schools. It is disputed as a regular practice; try it only if your teacher recommends it.
+- **Less air than you think.** The mouthpiece throat is small, and air that cannot pass backs up. Davis traces mouthpiece pressure, pinching, throat tension and a feeling of back-pressure to **overblowing**.
+- **Release, do not push.** Davis describes playing as releasing well-supported air. If it feels like blowing, you are probably overblowing.
+- **Higher notes use less air** at the same loudness, so blowing harder to go up works against you.
 
-Exercise: breathe in for four counts and out for eight, very slowly, with a hiss. Then play a long tone on one note, aiming for a steady airflow for 20 seconds.
+### Find the right amount
+
+1. Play a written G in the staff and keep the pitch in mind.
+2. Blow through the mouthpiece alone, softly, then hard, then find the point where air passes most freely. Puffing cheeks or a swelling neck mean too much.
+3. Play the G with exactly that air.
+
+### Breathing
+
+- Take the breath you would take before a physical effort, such as a dive or a sprint start.
+- Keep the chest up while you play, instead of letting it sink as the air runs out. That is Davis's support.
+- **Disputed:** what the belly does. Davis says the core engages, the chest rises and the belly does **not** push out. Many methods teach a low breath where the belly and ribs expand. Use the one that leaves you full, free and without tension.
+
+Exercise: play a loud G with the chest held up until the air is gone, with a crescendo at the end. Notice the upper abdominal muscles that work: these are the ones Davis uses for core compression.
+
+Exercise: spend part of each day playing as softly as possible with a clear tone. It trains the lips to respond to little air.
+
+Sources: Bryan Davis, Trumpet A-Z ([A for Air](https://youtu.be/pQkc2hkdhNk?t=95), [B for Breathing](https://youtu.be/QS7C4Z0yq6Y?t=62), [O for Overblowing](https://youtu.be/cZ4o-1LBU9c?t=98), [R for Release](https://youtu.be/wUltmo4HyKo?t=93), [U for Upper Register](https://youtu.be/D241W7v97Jo?t=155)).
+
+## What changes the pitch: four views
+@group Embouchure and air
+
+With the valves unchanged, what moves you to the next partial? Good players disagree, and each describes what they feel. Treat these as ways to practise, not as settled physics.
+
+- **Chris Coletti: lip tension.** The main mechanism is how taut the lip muscles are inside the mouthpiece.
+  - Muscles only pull, so tension comes from opposing muscles resisting each other. The lips firm up **without changing position**.
+  - His tests: change the aperture, or the air, on one note, and the note does not have to change.
+- **Charlie Porter: smaller aperture, flat lips.** Going up, the aperture gets smaller but never closes. Muscles that pull the lips apart balance the ones that close them, and the lips draw in toward the teeth, so a smaller area vibrates.
+- **Bryan Davis: three compressions.** Air speed is controlled by the **core**, the **tongue level** and the **lips**. He relies mostly on the core, uses the tongue for fine movement, and avoids the lips. He says aperture pinching is the method most players learn first, and the least efficient.
+- **John Dante: the tongue.** A flat tongue, with its sides between the back teeth, seals the mouth. The middle of the tongue rises to compress the air.
+
+What they share:
+- Do **not** pinch the lips shut, and do not force more air.
+- Practise softly, where force cannot hide a problem.
+
+Two cautions:
+- Davis says a note an octave higher needs half the air at twice the speed. Take it as a practical picture, not a measured law.
+- Coletti notes that scans of elite horn players show the tongue moving during a change of note and then coming back down, so its motion may matter more than its position.
+
+Exercise: hold a middle G and change one thing at a time: air, aperture, tongue. Note what changes the loudness, the tone or the pitch, then decide which view describes your own playing.
+
+Sources: Chris Coletti for tonebase Brass, How to Play High Notes ([lip tension](https://youtu.be/gl277WWoUHw?t=93), [aperture and air tests](https://youtu.be/gl277WWoUHw?t=318), [the tongue](https://youtu.be/gl277WWoUHw?t=412)); Porter ([balanced muscles](https://youtu.be/lLE_-ly8hrQ?t=2094), [vibrating area](https://youtu.be/lLE_-ly8hrQ?t=2478)); Davis ([T for Three](https://youtu.be/bGQ1PD8bo3o?t=124), [his balance](https://youtu.be/pOODnmpVQ8g?t=341)); John Dante ([tongue seal](https://youtu.be/LGg2byID3Xs?t=157)).
 
 ## Tonguing and articulation
 @group Embouchure and air
 
+- **Tonguing is a release** (Davis): the tongue starts in the way of the air, and moving it away starts the note. Moving the tongue into the air adds an extra motion.
 - Tonguing starts a note cleanly. The tongue touches just behind the upper front teeth (the alveolar ridge), then releases to start the buzz.
 - Syllables: "too", "tah" or "dah" for a normal attack. "Doo" softens the attack; "tu" is clear and fast. Try each to hear the change.
-- Single tonguing: one stroke per note. Double tonguing ("tu-ku") and triple tonguing ("tu-tu-ku") are used in fast passages. Practise them slowly, with the tongue returning to the same place each time.
+- Single tonguing: one stroke per note. Double tonguing ("tu-ku") and triple tonguing ("tu-tu-ku") are used in fast passages. Practise them slowly and evenly.
+- **Whistling shows the tongue's job** (Davis): the tongue moves while the jaw and the lips stay still, and higher notes need less air, not more. The contact point behind the teeth moves further back as you go up.
+- **Keep the jaw out of it** (Davis): if the jaw drops with the tongue on low notes, it may not come back up in time, and slurs become slow.
 - Legato means the tongue barely interrupts the airflow. Slurs are played with no tonguing between notes.
-- **Disputed:** the tongue position for high and low notes. Some sources describe the tongue arched high (a closer "ee" shape) for higher notes and a lower "ah" shape for low notes, and say the tip strikes behind the top teeth for high register. Other teachers describe the tongue as staying at the same position, moving only the air and lips. Try both on your instrument and keep what gives the cleaner sound.
+- **Disputed:** the tongue position for high and low notes.
+  - The traditional view uses a high "ee" shape for high notes and a low "ah" shape for low ones.
+  - Davis agrees the tongue moves, but avoids vowels because they change his sound.
+  - Dante keeps the tongue flat with its sides between the back teeth, and lets only the middle rise and the tip articulate.
+  - Coletti says the tongue's motion helps a change of note, but its position does not set the note.
 
 Exercise: play one note eight times, tonguing each time with "tu" at the same tempo. Then do the same with "du", then "ta". Listen for the clearest attack.
+
+Exercise: whistle an arpeggio in front of a mirror, then tongue it while whistling. Copy the same tongue motion on the trumpet, with the jaw still.
+
+Sources: Davis, Trumpet A-Z ([R for Release](https://youtu.be/wUltmo4HyKo?t=219), [W for Whistle](https://youtu.be/pOODnmpVQ8g?t=155), [J for Jaw](https://youtu.be/yzaUZHAni0Q?t=91)); Dante, The #1 Tongue Position Mistake ([tongue position](https://youtu.be/LGg2byID3Xs?t=92)); Coletti ([the tongue](https://youtu.be/gl277WWoUHw?t=412)).
 
 ## Range: low, middle and high
 @group Range and tone
 
-- Practical range for most players runs from about F♯3 (written, sounding E3) to about C6 (written, sounding B♭5). The app's range covers concert B♭1 to C6.
+- Practical range for most players runs from about F♯3 (written, sounding E3) to about C6 (written, sounding B♭5). The app's fingerings cover the pedal B♭2 and concert E3 to B♭5 (written F♯3 to C6).
 - **Low register** (roughly the pedal up to the first partials): the lips are relaxed and vibrate more, the air moves slowly and steadily, and the mouthpiece pressure is light. Low notes need air more than pressure.
 - **Middle register** (about the staff range): the most common playing area. The balance of air and lip tension is at its most efficient here.
-- **High register** (above the staff): higher partials need more lip compression and faster air. Teachers describe lip compression as squeezing the lips together, not pushing the mouthpiece harder into the face. Excess mouthpiece pressure makes the lips tire quickly.
+- **High register** (above the staff): firmer lips, more compression and a **smaller** quantity of air. Porter, Coletti and Davis all warn against squeezing the lips together and against pressing the mouthpiece harder.
 - **Disputed:** the pivot. Some players move the trumpet slightly as they go up (bell moving down), which changes the angle of the lips on the mouthpiece. Others say the pivot should be kept small or avoided. Test with a mirror and a tuner.
 
-Exercise: play a single slur from middle C upwards in half steps as high as you can keep a clean tone, with a fast, supported air stream. Stop when the tone breaks. Each day, aim for one extra note; never force it.
+### Building range
+
+- **Think falsetto** (Davis): like a singer changing register, use more core support and a smaller air column instead of pushing.
+- **Approach new notes from familiar ones:** first a fast slur through the partials, then arpeggios, then melodies, and only then pick the note out directly.
+- **Repeat, but rest.** A new note needs very many easy repetitions. Secure the highest note you play comfortably before adding the next.
+- **Start high notes softly.** Porter approaches them as soft notes and backs off the air.
+- **Keep the same loudness going up** (Davis): ride the core support up and ease off the volume. Without that, the top notes come out louder and the lips work harder.
+
+Exercise: with valves 1+3, slur a soft G major triad up and down. Add the F above, then the upper G, getting softer as you rise. Then move up by half steps through the valves.
+
+Exercise: find your highest comfortable note. Approach it twenty times by soft arpeggio, resting whenever the lips feel tired. Add a half step only when it is secure.
+
+Sources: Davis, Trumpet A-Z ([F for Falsetto](https://youtu.be/gUXeH5i1T7g?t=280), [S for Shortcuts](https://youtu.be/s8MI5HRqN90?t=249), [V for Volume](https://youtu.be/ndM8D86kTyE?t=309)); Porter ([high notes as soft notes](https://youtu.be/lLE_-ly8hrQ?t=3013)).
 
 ## Pedal tones
 @group Range and tone
@@ -94,14 +180,14 @@ Exercise: play a single slur from middle C upwards in half steps as high as you 
 - A **pedal tone** is a fundamental (partial 1) played with the valves. Pedals sit in the bottom of the register.
 - **Disputed:** their value for range. One view holds that pedals help set a good lip position and help build a stable embouchure. A counter view notes that many pedal players let their lips roll out and that pedals alone do not build the muscles needed for the high register.
 - Practical routine most teachers accept: play pedals softly, with a relaxed embouchure and steady air, for short sessions. Then return to the middle register with the same setup.
-- Pedal tones are played with the valves shown in the app's fingering charts: the pedal is the lowest note of each combination.
+- Each valve combination has its own pedal, partial 1 of that combination. The app's charts show only the open pedal, B♭2.
 
 Exercise: play the pedal B♭ (no valves, soft), then the pedal with valve 2 (A), then valves 1+2 (G). Use a tuner. Hold each for four beats.
 
 ## Lip slurs
 @group Range and tone
 
-- A **lip slur** changes partial without changing valves. The lips alone move the pitch up or down the harmonic series.
+- A **lip slur** changes partial without changing valves. The name is misleading: how much is lips, tongue and air is disputed (see **What changes the pitch: four views**).
 - Slur exercise: play open partials 2 to 6 in one slurred phrase, then back down. Keep the air steady and the tone even.
 - Lip slurs train the embouchure's flexibility and help you hear the harmonic series.
 
@@ -138,11 +224,70 @@ Exercise: play one note with a straight mute, then with a cup mute, then with a 
 ## Dynamics and articulation control
 @group Range and tone
 
-- Louder playing needs faster air and a firm but relaxed embouchure, not more mouthpiece pressure.
+- Louder playing needs more air and a firm but relaxed embouchure, not more mouthpiece pressure.
 - Softer playing needs slow, steady air and a smaller aperture. Avoid letting the lips collapse.
 - Crescendo and diminuendo: change the air speed smoothly. Practice by holding a long note and varying the dynamic over eight beats.
 
 Exercise: play a long note from pianissimo to fortissimo over eight beats, then back to pianissimo. Keep the pitch stable throughout.
+
+- Davis's advice:
+  - Practise technical studies softly by default, as Clarke's book asks.
+  - Notes tend to sink as they get louder and rise as they get softer. Hold the pitch.
+  - Your best loud sound is at about 75 to 80 % of your maximum effort.
+  - Do not exaggerate the crescendo in rising lines. Later, practise getting softer as you rise.
+
+Sources: Davis, Trumpet A-Z ([D for Dynamics](https://youtu.be/A5HIsTtW25Y?t=94)).
+
+## Note bends, buzzing and the pencil exercise
+@group Range and tone
+
+### Note bends
+
+- A **bend** lowers a note a half step without changing the fingering. A **reverse bend** keeps the pitch while you finger a half step higher.
+- Davis bends with the core and the tongue level rather than the lips, and uses bends daily to focus the air and strengthen the corners. Whistle the bend first.
+
+### Buzzing (disputed)
+
+- **Lip buzzing** (no mouthpiece): Davis finds it valuable but easy to overdo.
+  - Say "m", blow gently, then grip at the corners rather than pinching the centre.
+  - Stay low: he buzzes no higher than low C. Start with about 30 seconds a day.
+- **Mouthpiece buzzing:** useful for a steady air column, but it is not how the lips work on the trumpet.
+  - Davis's test: take the trumpet off while playing. Only a whisper of air means efficient playing; a buzz means overblowing.
+  - Porter uses the mouthpiece as a step between the visualizer and the trumpet, and Coletti to feel the lips firm up without blowing or pressing harder.
+
+### Pencil exercise
+
+- Davis prefers this version: hold a pencil **gently between the teeth**, close the lips around it and blow without letting air escape. Alternate 5 to 6 seconds on and off for about a minute.
+- He advises against holding it up with the lips, which can teach pinching. It supplements playing and does not replace it. Do not overdo it.
+
+Exercise: play G, bend it to F♯ and return, all with open valves. Then play G, and finger A♭ (2+3) while keeping the pitch G. Work down by half steps.
+
+Sources: Davis, Trumpet A-Z ([N for Note Bending](https://youtu.be/HOSbz-GGWiA?t=92), [bends in E](https://youtu.be/g5s4tkbCyOI?t=215), [L for Lip Buzzing](https://youtu.be/liI9OxLQEcY?t=216), [mouthpiece test](https://youtu.be/cZ4o-1LBU9c?t=190), [I for Isometrics](https://youtu.be/iQ5xlCtgTrs?t=157)); Porter ([order of practice](https://youtu.be/lLE_-ly8hrQ?t=2637)); Coletti ([mouthpiece](https://youtu.be/gl277WWoUHw?t=255)).
+
+## Posture, hands and mouthpiece pressure
+@group Embouchure and air
+
+- **Posture** (Davis): stand or sit up straight, with the head over the centre of the body. Feet shoulder-width apart and level, knees unlocked. When sitting, keep the thighs about level and do not lean back. Hold the arms away from the chest.
+- **Pressure is never zero.** A little more in the high register is normal. The aim is a **grip** of the lips on the mouthpiece, not mashing it into them.
+- **Left hand:** reach the slides comfortably if you need them. Davis finds that a hand touching the bell section damps the sound.
+- **Right hand:** fingers in line with the valves, knuckles slightly bent, pads on the buttons. Keep the fingers close to the valves and press them firmly.
+
+Exercise: rest the trumpet on the open left hand, with the little finger out of the ring and the right thumb off the leadpipe. Play soft studies this way to learn how little pressure you need.
+
+Sources: Davis, Trumpet A-Z ([P for Posture](https://youtu.be/1CH0EqpWM6U?t=124), [G for Grip](https://youtu.be/HDsPNP00yJQ?t=187), [H for Hands](https://youtu.be/GF_q71iuH0Y?t=94)).
+
+## Mouthpieces, care and time off
+@group Intonation and practice
+
+- **Mouthpiece** (Davis): comfort first, then sound.
+  - A shallow cup brightens the sound but does not by itself make high notes easier. It also needs less air.
+  - A slightly smaller diameter often does help. He suggests the smallest that is comfortable and sounds right for the style.
+  - What suits another player may not suit you.
+- **Wet or dry lips:** great players do both. Staying hydrated matters more.
+- **Cleaning:** take it apart, pull a flexible brush through every tube with a little dish soap, and rinse with lukewarm (not hot) water. Let it dry, then grease the ends of the slides and oil the valves and casings. Davis does it monthly, and cleans mouthpieces daily.
+- **Time off:** efficient players lose coordination more than strength. Restart gently.
+
+Sources: Davis, Trumpet A-Z ([M for Mouthpiece](https://youtu.be/b78U1z4TM7Q?t=155), [X for Xerochilia](https://youtu.be/rX3uG1s7fCg?t=62), [Y for Yuck](https://youtu.be/dFsvZNxzqCE?t=91), [Z for Zero](https://youtu.be/hSKvwKPAT9U?t=220)).
 
 ## Intonation and tuning
 @group Intonation and practice
@@ -150,7 +295,9 @@ Exercise: play a long note from pianissimo to fortissimo over eight beats, then 
 {{notes: Bb C D Eb F G A | piano | The concert B♭ major scale to check note by note with a tuner.}}
 
 - Intonation is measured in cents from equal temperament. A note 20 cents sharp is audible; 50 cents is a quarter of a semitone and clearly wrong.
-- Most intonation problems come from valve combinations, not from the lips. Pull a slide to make a note flatter, push it in to make it sharper.
+- Many intonation problems come from valve combinations. Pull a slide to make a note flatter, push it in to make it sharper.
+- **Slides can only flatten.** Sharp combinations (1+2, 2+3, 1+3, 1+2+3) need a slide; the flat fifth partial (written D5, E♭5, E5) is adjusted with the lips or another fingering.
+- The app's slide percentages are approximate, because slide lengths differ between trumpets. Use the pitch meter at the top of each trumpet mode to find your own positions.
 - Use a tuner in practice. Play a long tone, adjust the slide only for the valves that need it, then check the whole range.
 - Good intonation also depends on air speed: a note played too softly often goes flat.
 
@@ -165,6 +312,16 @@ Exercise: play a B♭ major scale with a tuner, noting each note's cents deviati
 - Technique (15 minutes): scales in all keys, articulation patterns, one register study.
 - Repertoire (rest of session): the music you need for your playing.
 - Rest: take two minutes between sections. Stop before the lips tire; fatigue causes bad habits.
+
+How to practise (Davis):
+- **Work in short bursts on fresh lips**, so tiredness does not become part of the habit.
+- **Change the order** of everything except a short warm-up.
+- **Separate** warm-up, maintenance and new work. Well-learned exercises need only two or three visits a week.
+- **Slow practice:** subdivide the beat in your head, and make each change of note smooth before adding speed.
+- **Competence is the first stage.** Then repeat until it is as easy and beautiful as you can make it.
+- For books, he recommends Arban and Clarke's *Technical Studies*, from the beginning.
+
+Sources: Davis, Trumpet A-Z ([C for Coordination](https://youtu.be/RfEwl3-fip0?t=94), [K for Kinesthesia](https://youtu.be/FgZPbRRP0VE?t=156), [Q for Quality](https://youtu.be/hQVGQnxjSQM?t=188)).
 
 Exercise: write your own 40-minute routine using the sections above. Keep it for two weeks, then review what improved.
 

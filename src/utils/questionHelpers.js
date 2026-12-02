@@ -14,7 +14,7 @@ import {
   noteToMidi,
 } from './musicTheory';
 
-export const MODES = ['Intervals', 'Fill in the Chords', 'Guess the Note', 'Scale & Triads', 'Fretboard Explorer', 'Pentatonics', 'Chord Builder'];
+export const MODES = ['Intervals', 'Fill in the Chords', 'Guess the Note', 'Scale & Triads', 'Fretboard Explorer', 'Pentatonics', 'Chord Builder', 'Tuner'];
 export const CHORD_DIFFICULTIES = ['Easy', 'Hard'];
 export const SCALE_TRIAD_EXERCISES = ['Find triad', 'Highlight degree'];
 

@@ -9,7 +9,7 @@ const INSTRUMENTS = [
   { id: 'theory', label: 'Theory' },
 ];
 
-const TRUMPET_MODES = ['Register & Intonation', 'Register Graph', 'Scale Fingering Chart', 'Interval Shift'];
+const TRUMPET_MODES = ['Register & Intonation', 'Register Graph', 'Scale Fingering Chart', 'Interval Shift', 'Melodies'];
 const PIANO_MODES = [
   'Guess the Note', 'Build Scale', 'Guess the Scale',
   'Recognize Chord', 'Build Chord', 'Recognize Interval', 'Build Interval', 'Chord Inversions',

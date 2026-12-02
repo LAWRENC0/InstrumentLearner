@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import ActionBar from './ActionBar';
 import BottomSheet from './BottomSheet';
+import PitchMeter from './PitchMeter';
 import { FingeringInput, FingeringLabel, getTrumpetFeedback } from './trumpetShared';
 import {
   evaluateTrumpetConfiguration,
+  formatSlides,
   formatTrumpetNote,
   getBestTrumpetConfiguration,
 } from '../utils/trumpetTheory';
@@ -66,6 +68,7 @@ export default function IntervalShiftTrainer() {
 
   return (
     <div className="space-y-4">
+      <PitchMeter formatNote={formatTrumpetNote} />
       <section className="glass p-5 text-center shadow-xl">
         <p className="text-xs uppercase tracking-[0.25em] text-cyan-300">Current note</p>
         <FingeringLabel
@@ -92,7 +95,7 @@ export default function IntervalShiftTrainer() {
               Target fingering: P{result.possibleSolution.configuration.partial}
               {' '}· {result.possibleSolution.configuration.valves.length
                 ? result.possibleSolution.configuration.valves.join('+') : 'open'}
-              {' '}· S1 {result.possibleSolution.configuration.pump1}% · S3 {result.possibleSolution.configuration.pump3}%
+              {' '}· slides {formatSlides(result.possibleSolution.configuration)}
             </p>
           )}
         </section>

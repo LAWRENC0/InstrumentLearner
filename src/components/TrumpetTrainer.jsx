@@ -1,11 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import BottomSheet from './BottomSheet';
 import ActionBar from './ActionBar';
+import PitchMeter from './PitchMeter';
+import MelodyTrainer from './MelodyTrainer';
+import PlayNoteTrainer from './PlayNoteTrainer';
+import TrumpetPiano from './TrumpetPiano';
 import IntervalShiftTrainer from './IntervalShiftTrainer';
 import { FingeringInput, getTrumpetFeedback, valveNotation } from './trumpetShared';
 import {
   evaluateTrumpetConfiguration,
   calculateTrumpetPitch,
+  formatSlides,
   formatTrumpetNote,
   formatTrumpetConfiguration,
   getBestTrumpetConfiguration,
@@ -20,85 +25,6 @@ import {
 import { noteToMidi, NOTE_NAMES } from '../utils/musicTheory';
 
 const BLACK_PITCH_CLASSES = new Set([1, 3, 6, 8, 10]);
-
-function PianoKeyboard({ targetMidi, producedMidi, showProducedNote, bbNotation, result }) {
-  const scrollRef = useRef(null);
-  const notationOffset = bbNotation ? 2 : 0;
-  const firstMidi = TRUMPET_LOW_MIDI + notationOffset - 1;
-  const lastMidi = TRUMPET_HIGH_MIDI + notationOffset + 1;
-  const midiNotes = Array.from({ length: lastMidi - firstMidi + 1 }, (_, index) => firstMidi + index);
-  const whiteNotes = midiNotes.filter((midi) => !BLACK_PITCH_CLASSES.has(midi % 12));
-  const targetDisplayMidi = targetMidi + notationOffset;
-  const targetIsInRange = targetDisplayMidi >= firstMidi && targetDisplayMidi <= lastMidi;
-
-  // Keep the target key on screen when a new question appears on a narrow display.
-  useEffect(() => {
-    const container = scrollRef.current;
-    if (!container) return;
-    const whiteIndex = whiteNotes.filter((midi) => midi < targetDisplayMidi).length;
-    container.scrollTo({ left: Math.max(0, whiteIndex * 32 - container.clientWidth / 2), behavior: 'smooth' });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [targetDisplayMidi]);
-
-  const getPitchPosition = (midi) => {
-    const lowerWhiteIndex = whiteNotes.reduce((index, whiteMidi, whiteIndex) =>
-      whiteMidi <= midi ? whiteIndex : index, 0);
-    const lowerMidi = whiteNotes[lowerWhiteIndex];
-    const upperMidi = whiteNotes[lowerWhiteIndex + 1] ?? lowerMidi;
-    const fraction = upperMidi === lowerMidi ? 0 : (midi - lowerMidi) / (upperMidi - lowerMidi);
-    return Math.max(4, Math.min(whiteNotes.length * 32 - 4, (lowerWhiteIndex + fraction) * 32 + 16));
-  };
-
-  return (
-    <div ref={scrollRef} className="mb-5 overflow-x-auto overscroll-x-contain glass p-3">
-      <div className="relative mx-auto h-24 min-w-fit" style={{ width: `${whiteNotes.length * 32}px` }}>
-        <div className="absolute inset-x-0 bottom-0 flex h-20">
-          {whiteNotes.map((midi) => (
-            <div
-              key={midi}
-              className={[
-                'relative h-full w-8 shrink-0 border-r border-slate-500/70 bg-slate-100',
-                midi === targetDisplayMidi && targetIsInRange
-                  ? 'z-[2] border-2 border-emerald-200 bg-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.9)]'
-                  : '',
-              ].join(' ')}
-            >
-              {midi % 12 === 0 && (
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] text-slate-600">C{Math.floor(midi / 12) - 1}</span>
-              )}
-            </div>
-          ))}
-        </div>
-        {midiNotes.filter((midi) => BLACK_PITCH_CLASSES.has(midi % 12)).map((midi) => {
-          const whiteIndex = whiteNotes.filter((whiteMidi) => whiteMidi < midi).length;
-          return (
-            <div
-              key={midi}
-              className={[
-                'absolute top-0 z-10 h-12 w-5 -translate-x-1/2 rounded-b border border-slate-950 bg-slate-900',
-                midi === targetDisplayMidi
-                  ? 'z-20 border-2 border-emerald-200 bg-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.9)]'
-                  : '',
-              ].join(' ')}
-              style={{ left: `${whiteIndex * 32}px` }}
-            />
-          );
-        })}
-        {showProducedNote && (
-          <span
-            className={[
-              'absolute bottom-[-3px] z-20 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-slate-950',
-              'transition-[left] duration-300 ease-out',
-              result ? result.quality === 'wrong' ? 'bg-red-400' : 'bg-amber-300' : 'bg-cyan-300',
-            ].join(' ')}
-            style={{ left: `${getPitchPosition(producedMidi)}px` }}
-            title="Produced pitch"
-          />
-        )}
-      </div>
-    </div>
-  );
-}
 
 function createQuestion(previousMidi = null, previousOffset = null, bbNotation = false) {
   const useOffsetQuestion = previousMidi !== null && Math.random() < 0.5;
@@ -339,6 +265,7 @@ function ScaleFingeringChart() {
 
   return (
     <section className="space-y-3 glass p-3 shadow-xl">
+      <PitchMeter formatNote={formatTrumpetNote} noteOffset={bbNotation ? 2 : 0} />
       <div className="flex flex-wrap items-center justify-center gap-2">
         <select value={root} onChange={(event) => setRoot(event.target.value)}
           className="glass-btn px-2 py-1.5 text-sm text-cyan-100" aria-label="Scale fundamental">
@@ -397,7 +324,7 @@ function ScaleFingeringChart() {
               </div>
               {showSlides && entry && (
                 <div className="mt-1 text-center text-base font-medium leading-tight text-amber-200">
-                  S1: {entry.configuration.pump1}% · S3: {entry.configuration.pump3}%
+                  Slides: {formatSlides(entry.configuration)}
                 </div>
               )}
             </div>
@@ -419,6 +346,7 @@ function TrumpetTrainer({ mode = 'Register & Intonation' }) {
   const [result, setResult] = useState(null);
   const [showProducedNote, setShowProducedNote] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
+  const [answerWith, setAnswerWith] = useState('fingering');
 
   const producedPreview = calculateTrumpetPitch({ partial, valves, pump1, pump3 });
   const graphMode = mode === 'Register Graph';
@@ -454,9 +382,28 @@ function TrumpetTrainer({ mode = 'Register & Intonation' }) {
 
   // The interval game has its own state, so it renders on its own.
   if (mode === 'Interval Shift') return <IntervalShiftTrainer />;
+  if (mode === 'Melodies') return <MelodyTrainer />;
+
+  const registerMode = !chartMode && !graphMode;
+  const answerTabs = registerMode && (
+    <div className="grid grid-cols-2 gap-2">
+      {[['fingering', 'Set the fingering'], ['play', 'Play the note']].map(([id, label]) => (
+        <button key={id} type="button" onClick={() => setAnswerWith(id)} aria-pressed={answerWith === id}
+          className="glass-btn px-3 py-2.5 text-sm font-semibold text-slate-100">{label}</button>
+      ))}
+    </div>
+  );
+  if (registerMode && answerWith === 'play') {
+    return <div className="space-y-4">{answerTabs}<PlayNoteTrainer /></div>;
+  }
 
   return (
     <div className="space-y-6">
+      {answerTabs}
+      {!chartMode && (
+        <PitchMeter formatNote={formatTrumpetNote} noteOffset={bbNotation ? 2 : 0}
+          targetMidi={graphMode ? producedPreview.nearestMidi : question.targetMidi} />
+      )}
       {chartMode ? (
         <ScaleFingeringChart />
       ) : graphMode ? (
@@ -489,7 +436,7 @@ function TrumpetTrainer({ mode = 'Register & Intonation' }) {
               </p>
             )}
           </div>
-          <PianoKeyboard
+          <TrumpetPiano
             targetMidi={question.targetMidi}
             producedMidi={producedPreview.exactMidi + (bbNotation ? 2 : 0)}
             showProducedNote={showProducedNote}
@@ -501,7 +448,7 @@ function TrumpetTrainer({ mode = 'Register & Intonation' }) {
               'mt-4 rounded-xl px-4 py-3 text-center text-sm',
               result.quality === 'wrong' ? 'bg-red-500/15 text-red-200' : result.quality === 'optimal' ? 'bg-emerald-500/15 text-emerald-200' : 'bg-yellow-500/15 text-yellow-200',
             ].join(' ')}>
-              <p>{getTrumpetFeedback(result)}</p>
+              <p>{getTrumpetFeedback(result, bbNotation ? 2 : 0)}</p>
               <p className="mt-1 text-xs opacity-80">
                 Displayed in {notationLabel}; nearest note: {formatTrumpetNote(
                   bbNotation ? getWrittenBbTrumpetMidi(result.nearestMidi) : result.nearestMidi,

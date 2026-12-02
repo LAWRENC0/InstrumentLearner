@@ -1,5 +1,7 @@
 import {
+  formatSlides,
   formatTrumpetConfiguration,
+  formatTrumpetNote,
   PUMP_LEVELS,
   MAX_TRUMPET_PARTIAL,
 } from '../utils/trumpetTheory';
@@ -21,23 +23,30 @@ export function FingeringLabel({ configuration, showSlides = true, className = '
       <div>{`P${configuration.partial}  ${valveNotation(configuration.valves)}`}</div>
       {showSlides && (
         <div className="text-base font-medium">
-          S1: {configuration.pump1}% · S3: {configuration.pump3}%
+          Slides: {formatSlides(configuration)}
         </div>
       )}
     </div>
   );
 }
 
-export function getTrumpetFeedback(result) {
-  if (result.quality === 'optimal') return 'Correct: centered pitch with no slide correction.';
-  const direction = result.exactMidi < result.targetMidi ? 'flat' : 'sharp';
-  const details = [
-    `Your configuration produces ${result.note}, ${Math.abs(result.distanceCents).toFixed(1)} cents ${direction} of ${result.targetNote}.`,
-  ];
-  if (!result.coherentPumps) details.push('A tuning slide is extended without its corresponding valve being pressed.');
-  if (result.quality === 'corrected') details.push('The note is in tune, but try the conventional fingering without slide correction.');
-  if (result.possibleSolution) details.push(`Try ${formatTrumpetConfiguration(result.possibleSolution.configuration)}.`);
-  return details.join(' ');
+// noteOffset: 2 to name notes in written Bb-trumpet pitch, 0 for concert pitch.
+export function getTrumpetFeedback(result, noteOffset = 0) {
+  const targetNote = formatTrumpetNote(result.targetMidi + noteOffset);
+  const producedNote = formatTrumpetNote(result.nearestMidi + noteOffset);
+  const off = `${result.distanceCents.toFixed(0)} cents ${result.exactMidi < result.targetMidi ? 'flat' : 'sharp'}`;
+  const suggestion = result.possibleSolution
+    ? ` Standard fingering: ${formatTrumpetConfiguration(result.possibleSolution.configuration)}.` : '';
+  if (result.quality === 'wrong') return `Not ${targetNote}: this fingering produces ${producedNote}.${suggestion}`;
+  if (result.quality === 'optimal') {
+    const limit = result.distanceCents > 10 ? ` That is as close as this fingering gets (${off}); adjust with the lips.` : '';
+    return `Correct: ${targetNote}, ${result.distanceCents < 1 ? 'in tune' : off}.${limit}`;
+  }
+  if (result.idleSlides) return 'Right note, but a slide is extended while its valve is open, so it does nothing.';
+  if (result.bestPossibleCents < result.distanceCents - 0.01) {
+    return `Right note, but ${off}. For this fingering set the slides to: ${formatSlides(result.bestSlides)}.`;
+  }
+  return `Right note, but ${off}, and the slides cannot fix this fingering.${suggestion}`;
 }
 
 // Partial stepper, valve buttons and tuning slides. Fully controlled by the parent.
