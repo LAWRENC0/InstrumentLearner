@@ -489,6 +489,19 @@ Sources: Wikipedia, [Polyrhythm](https://en.wikipedia.org/wiki/Polyrhythm), [Hem
 - A **fill** is a short break that fills a gap or signals the end of a phrase. The job is to lead into the next bar, so the tempo matters more than the notes.
 - Usual shape: start late in the bar, end with a crash and kick on the next 1 **(common practice)**.
 
+### Building fills
+
+All of this is common practice.
+
+- **Length:** learn one beat, then half a bar, then a whole bar. Most fills in songs are short.
+- **Keep the pulse underneath:** let the hi-hat foot or a quarter-note kick continue, or sing it.
+- **Change one thing at a time:** the same rhythm on other drums, then the same drums with another rhythm.
+- **Match the groove's grid:** triplet fills out of shuffles and swing, sixteenths out of straight grooves. Crossing them on purpose is an effect.
+- **Match the style:** toms in rock, snare and kick in funk, short set-ups in jazz, buzzes in New Orleans, and space in hip-hop and reggae.
+- **Leave it out:** a missing beat is also a fill.
+
+The **Fills** mode has fills by genre and difficulty. Each is heard after some bars of groove and lands on a crash; the dimmed steps in the grid are the groove before it.
+
 {{pattern: linear1 | A linear groove.}}
 {{pattern: fill1 | Sixteenths round the kit.}}
 {{pattern: fill3 | Triplets with the kick.}}

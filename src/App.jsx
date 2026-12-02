@@ -8,6 +8,7 @@ import TheoryBrowser from './components/TheoryBrowser';
 import ChordBuilder from './components/ChordBuilder';
 import GuitarTuner from './components/GuitarTuner';
 import DrumPatterns from './components/DrumPatterns';
+import DrumFills from './components/DrumFills';
 import Metronome from './components/Metronome';
 import BottomSheet from './components/BottomSheet';
 import { parseNoteName } from './utils/noteInput';
@@ -538,7 +539,7 @@ function App() {
         ) : instrument === 'piano' ? (
           <PianoTrainer key={pianoMode} mode={pianoMode} />
         ) : instrument === 'drums' ? (
-          drumMode === 'Metronome' ? <Metronome /> : <DrumPatterns />
+          { Patterns: <DrumPatterns />, Fills: <DrumFills />, Metronome: <Metronome /> }[drumMode]
         ) : instrument === 'earTraining' ? (
           <EarTraining key={earTrainingMode} mode={earTrainingMode} />
         ) : instrument === 'theory' ? (

@@ -4,6 +4,8 @@ import {
   loadPattern, playClick, playHit, startLoop, stepSeconds, VOICE_NAMES, VOICE_ORDER,
 } from '../utils/drumAudio';
 
+const LANDING = { rows: { c: 'x', k: 'X' } };
+
 // Each hit fills its cell: the fill shows how loud it is, ornaments also carry a letter.
 const MARK_LETTERS = { F: 'ƒ', D: 'd', Z: 'z' };
 const MARK_FILLS = {
@@ -24,7 +26,9 @@ function countLabel(step, sub) {
 }
 
 // Shows a drum pattern as a grid and plays it in a loop. Use key={pattern.id}.
-export default function PatternPlayer({ pattern, compact = false }) {
+// lead: { pattern, bars } plays that groove for some bars before the pattern (fills), then lands on a crash.
+// start: beat at which the fill begins; the steps before it are drawn dimmed.
+export default function PatternPlayer({ pattern, compact = false, lead = null, start = 0 }) {
   const [bpm, setBpm] = useState(pattern.bpm);
   const [swing, setSwing] = useState(pattern.swing ?? 50);
   const [click, setClick] = useState(false);
@@ -32,11 +36,12 @@ export default function PatternPlayer({ pattern, compact = false }) {
   const [playing, setPlaying] = useState(false);
   const [status, setStatus] = useState('');
   const [current, setCurrent] = useState(-1);
-  const live = useRef({ bpm, swing, click, muted });
+  const [bar, setBar] = useState(-1);
+  const live = useRef({ bpm, swing, click, muted, lead });
   const stop = useRef(null);
   const request = useRef(0); // cancels a start that is still loading
 
-  useEffect(() => { live.current = { bpm, swing, click, muted }; });
+  useEffect(() => { live.current = { bpm, swing, click, muted, lead }; });
   useEffect(() => () => { request.current += 1; stop.current?.(); }, []);
 
   const { beats, sub, rows } = pattern;
@@ -51,7 +56,7 @@ export default function PatternPlayer({ pattern, compact = false }) {
     if (playing) { stop.current?.(); return; }
     setStatus('Loading sounds…');
     try {
-      await loadPattern(pattern);
+      await Promise.all([loadPattern(pattern), lead && loadPattern(lead.pattern), lead && loadPattern(LANDING)]);
     } catch {
       if (mine === request.current) setStatus('The sounds could not be loaded.');
       return;
@@ -59,18 +64,42 @@ export default function PatternPlayer({ pattern, compact = false }) {
     if (mine !== request.current) return;
     setStatus('');
     setPlaying(true);
+    // The bar and step are kept here so the number of lead bars can change while playing.
+    const at = { bar: 0, step: 0, landing: false };
+    const heard = new Map();
     stop.current = startLoop({
       play: (count, time) => {
-        const step = count % steps;
         const now = live.current;
-        voices.forEach((voice) => {
-          if (voice !== 'st' && !now.muted.has(voice)) playHit(voice, rows[voice][step], time);
+        const leadBars = now.lead?.bars ?? 0;
+        if (at.step === 0 && at.bar > leadBars) at.bar = 0;
+        const inLead = at.bar < leadBars;
+        const playedPattern = inLead ? now.lead.pattern : pattern;
+        const { step } = at;
+        Object.keys(playedPattern.rows).forEach((voice) => {
+          if (voice !== 'st' && !now.muted.has(voice)) playHit(voice, playedPattern.rows[voice][step], time);
         });
-        if (now.click && step % sub === 0) playClick(step === 0 ? 'accent' : 'beat', time);
-        return stepSeconds(step, now.bpm, sub, now.swing);
+        if (step === 0 && at.landing && now.lead) {
+          playHit('c', 'x', time);
+          if (!now.muted.has('k')) playHit('k', 'X', time);
+        }
+        if (now.click && step % playedPattern.sub === 0) playClick(step === 0 ? 'accent' : 'beat', time);
+        heard.set(count, { step: inLead ? -1 : step, bar: at.bar });
+        const seconds = stepSeconds(step, now.bpm, playedPattern.sub, inLead ? playedPattern.swing : now.swing);
+        at.step += 1;
+        if (at.step >= playedPattern.beats * playedPattern.sub) {
+          at.step = 0;
+          at.landing = !inLead;
+          at.bar = inLead ? at.bar + 1 : 0;
+        }
+        return seconds;
       },
-      onStep: (count) => setCurrent(count % steps),
-      onStop: () => { setPlaying(false); setCurrent(-1); stop.current = null; },
+      onStep: (count) => {
+        const now = heard.get(count);
+        heard.delete(count);
+        setCurrent(now.step);
+        setBar(now.bar);
+      },
+      onStop: () => { setPlaying(false); setCurrent(-1); setBar(-1); stop.current = null; },
     });
   };
   const toggleVoice = (voice) => setMuted((before) => {
@@ -98,6 +127,7 @@ export default function PatternPlayer({ pattern, compact = false }) {
               {[...rows[voice]].map((mark, step) => (
                 <span key={step}
                   className={['flex h-7 items-center justify-center border-b border-l border-b-slate-950/60 text-[11px] font-bold',
+                    step < start * sub ? 'opacity-40' : '',
                     step % sub === 0 ? 'border-l-white/40' : 'border-l-slate-950/60',
                     voice === 'st' ? 'text-slate-200' : MARK_FILLS[mark],
                     step === current ? (mark === '-' || voice === 'st' ? 'bg-white/20' : 'brightness-125 ring-2 ring-inset ring-white') : ''].join(' ')}>
@@ -127,6 +157,15 @@ export default function PatternPlayer({ pattern, compact = false }) {
           </button>
         )}
       </div>
+      {lead && lead.bars > 0 && (
+        <div className="flex items-center justify-center gap-1.5" aria-hidden="true">
+          {Array.from({ length: lead.bars + 1 }, (_, index) => (
+            <span key={index} className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${index === bar ? 'bg-[var(--accent)] text-slate-950' : 'bg-white/5 text-slate-400'}`}>
+              {index === lead.bars ? 'Fill' : 'Groove'}
+            </span>
+          ))}
+        </div>
+      )}
       {status && <p className="text-center text-sm text-slate-300" aria-live="polite">{status}</p>}
       <BpmPicker bpm={bpm} onChange={setBpm} />
       {!compact && canSwing && (

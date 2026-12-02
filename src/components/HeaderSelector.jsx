@@ -11,7 +11,7 @@ const INSTRUMENTS = [
 ];
 
 const TRUMPET_MODES = ['Register & Intonation', 'Register Graph', 'Scale Fingering Chart', 'Interval Shift', 'Melodies'];
-const DRUM_MODES = ['Patterns', 'Metronome'];
+const DRUM_MODES = ['Patterns', 'Fills', 'Metronome'];
 const PIANO_MODES = [
   'Guess the Note', 'Build Scale', 'Guess the Scale',
   'Recognize Chord', 'Build Chord', 'Recognize Interval', 'Build Interval', 'Chord Inversions',
