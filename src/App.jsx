@@ -7,6 +7,8 @@ import EarTraining from './components/EarTraining';
 import TheoryBrowser from './components/TheoryBrowser';
 import ChordBuilder from './components/ChordBuilder';
 import GuitarTuner from './components/GuitarTuner';
+import DrumPatterns from './components/DrumPatterns';
+import Metronome from './components/Metronome';
 import BottomSheet from './components/BottomSheet';
 import { parseNoteName } from './utils/noteInput';
 import { useShowFretNumbers } from './utils/preferences';
@@ -462,6 +464,7 @@ function App() {
   const [instrument, setInstrument] = useState(null);
   const [trumpetMode, setTrumpetMode] = useState('Register & Intonation');
   const [pianoMode, setPianoMode] = useState('Guess the Note');
+  const [drumMode, setDrumMode] = useState('Patterns');
   const [earTrainingMode, setEarTrainingMode] = useState('Interval Recognition');
   const [menuOpen, setMenuOpen] = useState(true);
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -473,6 +476,7 @@ function App() {
     guitar: (next) => { trainer.setMode(next); trainer.requestNewQuestion(next); },
     trumpet: setTrumpetMode,
     piano: setPianoMode,
+    drums: setDrumMode,
     earTraining: setEarTrainingMode,
     theory: () => {},
   };
@@ -480,6 +484,7 @@ function App() {
     guitar: trainer.mode,
     trumpet: trumpetMode,
     piano: pianoMode,
+    drums: drumMode,
     earTraining: earTrainingMode,
     theory: 'Browse topics',
   }[instrument];
@@ -532,6 +537,8 @@ function App() {
           <ChordBuilder key="piano-builder" instrument="piano" />
         ) : instrument === 'piano' ? (
           <PianoTrainer key={pianoMode} mode={pianoMode} />
+        ) : instrument === 'drums' ? (
+          drumMode === 'Metronome' ? <Metronome /> : <DrumPatterns />
         ) : instrument === 'earTraining' ? (
           <EarTraining key={earTrainingMode} mode={earTrainingMode} />
         ) : instrument === 'theory' ? (

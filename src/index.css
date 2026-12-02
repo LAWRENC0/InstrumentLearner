@@ -15,6 +15,10 @@
   --accent: #c4b5fd;
   --accent-2: #f0abfc;
 }
+[data-instrument="drums"] {
+  --accent: #fb923c;
+  --accent-2: #f472b6;
+}
 [data-instrument="earTraining"] {
   --accent: #34d399;
   --accent-2: #2dd4bf;

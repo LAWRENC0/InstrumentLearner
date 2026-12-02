@@ -157,3 +157,11 @@ Read through YouTube captions (mostly automatic, so wording was checked against 
 | The #1 Tongue Position Mistake | John Dante | [video](https://youtu.be/LGg2byID3Xs) |
 | How To Form a Trumpet Embouchure in Four Steps | Charlie Porter | [video](https://youtu.be/lLE_-ly8hrQ) |
 | Trumpet A-Z, season 1 (26 videos) | Bryan Davis, Airflow Music | [playlist](https://youtube.com/playlist?list=PLuD-WY6dSa_bCxzcq468kK3XVcE2Wb8A7) |
+
+## Drums
+
+| Source | Licence | Used for |
+| --- | --- | --- |
+| [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) (Google) | CC BY 4.0 | 46 patterns marked "(played)", one bar each, moved to the grid |
+| [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums), [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums), [VCSL](https://github.com/sgossner/VCSL) | CC0 1.0 | Drum samples in `public/samples/drums` |
+| Wikipedia drum articles, Bloom, Drumeo, Modern Drummer, MusicRadar, BYU Percussion, Not So Modern Drummer, Sweetwater, Music Laboratory, PAS, NIOSH | read online | Theory in `drums.md` (linked under each topic) |

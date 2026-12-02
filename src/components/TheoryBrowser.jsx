@@ -3,6 +3,7 @@ import { PARSED_KNOWLEDGE, parseInline, topicSearchText } from '../knowledge/par
 import ChordShapes, { PitchShapes } from './ChordShapes';
 import CircleOfFifths from './CircleOfFifths';
 import { ArpeggioMap, ScaleChordMap, VoicingMap } from './NeckMaps';
+import PatternPlayer from './PatternPlayer';
 import { useShowFretNumbers } from '../utils/preferences';
 import { setFeedbackTopic } from '../utils/feedback';
 
@@ -66,7 +67,14 @@ function Diagram({ block }) {
   let figure;
   if (block.type === 'shapes') figure = <ChordShapes items={block.items} instruments={block.instruments} />;
   else if (block.type === 'voicings') figure = <div className="mt-4"><VoicingMap type={block.chord} voicing={block.voicing} strings={block.strings} /></div>;
-  else if (block.type === 'arpeggio') figure = <div className="mt-4"><ArpeggioMap type={block.chord} initialRoot={block.root} /></div>;
+  else if (block.type === 'pattern') {
+    figure = (
+      <figure className="glass-inset mt-4 p-3">
+        <figcaption className="mb-2 text-sm font-semibold text-white">{block.pattern.title}</figcaption>
+        <PatternPlayer pattern={block.pattern} compact />
+      </figure>
+    );
+  } else if (block.type === 'arpeggio') figure = <div className="mt-4"><ArpeggioMap type={block.chord} initialRoot={block.root} /></div>;
   else if (block.type === 'scalemap') figure = <div className="mt-4"><ScaleChordMap scale={block.scale} chord={block.chord} initialRoot={block.root} /></div>;
   else figure = <div className="mt-4"><PitchShapes label={block.label} pcs={block.pcs} instruments={block.instruments} /></div>;
   return (
@@ -95,6 +103,7 @@ function DiagramGroup({ blocks }) {
   const [open, setOpen] = useState(false);
   const [showFretNumbers, setShowFretNumbers] = useShowFretNumbers();
   const instruments = [...new Set(blocks.flatMap((block) => block.instruments))];
+  const noun = instruments.includes('drums') ? 'pattern' : 'diagram';
   const count = blocks.reduce((sum, block) => sum + blockLabels(block).length, 0);
   return (
     <div className="mt-4 rounded-2xl border border-white/10 bg-slate-950/30 p-3">
@@ -115,7 +124,7 @@ function DiagramGroup({ blocks }) {
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}
           className="glass-btn shrink-0 px-3 py-1.5 text-xs font-semibold text-slate-100">
-          {open ? 'Hide diagrams' : `Show ${count === 1 ? 'diagram' : `${count} diagrams`}`}
+          {open ? `Hide ${noun}s` : `Show ${count === 1 ? noun : `${count} ${noun}s`}`}
         </button>
         <span className="text-[11px] uppercase tracking-[0.15em] text-slate-500">{instruments.join(' · ')}</span>
         {open && instruments.includes('guitar') && (
@@ -130,7 +139,7 @@ function DiagramGroup({ blocks }) {
   );
 }
 
-const DIAGRAM_TYPES = ['shapes', 'pitches', 'voicings', 'arpeggio', 'scalemap'];
+const DIAGRAM_TYPES = ['shapes', 'pitches', 'voicings', 'arpeggio', 'scalemap', 'pattern'];
 const isDiagram = (block) => DIAGRAM_TYPES.includes(block.type);
 
 function Blocks({ blocks }) {

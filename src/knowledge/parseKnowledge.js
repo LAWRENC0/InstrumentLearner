@@ -10,6 +10,7 @@
 //   {{voicings: maj7 drop2 | 4 3 2 1}}    every inversion of a seventh chord (close, drop2, drop3)
 //   {{arpeggio: m7}}                      every chord tone on the neck, coloured by degree
 //   {{scalemap: dorian m7}}               a scale on the neck with the chord tones picked out
+//   {{pattern: rock1}}                    a drum pattern that can be heard (ids in drumPatterns.js)
 //   {{circle: fifths}}                    the interactive circle of fifths
 // Any directive can end with "| description" (after the instruments or strings field, or straight
 // after the body for arpeggio, scalemap and circle), shown before the diagram is opened.
@@ -18,14 +19,17 @@ import musicTheoryText from '../../knowledge/music-theory.md?raw';
 import guitarText from '../../knowledge/guitar.md?raw';
 import trumpetText from '../../knowledge/trumpet.md?raw';
 import pianoText from '../../knowledge/piano.md?raw';
+import drumsText from '../../knowledge/drums.md?raw';
 import { parseNotesDirective, parseScaleDirective, SCALE_STEPS } from '../utils/scales';
 import { parseNoteName } from '../utils/noteInput';
+import { DRUM_PATTERN_BY_ID } from '../utils/drumPatterns';
 
 export const KNOWLEDGE_FILES = [
   { id: 'music-theory', title: 'General theory', text: musicTheoryText },
   { id: 'guitar', title: 'Guitar', text: guitarText },
   { id: 'trumpet', title: 'Trumpet', text: trumpetText },
   { id: 'piano', title: 'Piano', text: pianoText },
+  { id: 'drums', title: 'Drums', text: drumsText },
 ];
 
 const DEFAULT_INSTRUMENTS = ['guitar', 'piano'];
@@ -42,13 +46,19 @@ const unknown = (text) => ({ type: 'p', text: `(Unknown diagram: ${text})` });
 // Every directive can end with "| description": a short sentence saying what the diagram is for,
 // shown before the diagram is opened.
 function parseDirective(line) {
-  const match = /^\{\{(chords?|scale|notes|circle|triads|voicings|arpeggio|scalemap):(.*)\}\}$/.exec(line.trim());
+  const match = /^\{\{(chords?|scale|notes|circle|triads|voicings|arpeggio|scalemap|pattern):(.*)\}\}$/.exec(line.trim());
   if (!match) return null;
   const kind = match[1];
   const parts = match[2].split('|').map((part) => part.trim());
   const body = parts[0];
 
   if (kind === 'circle') return { type: 'circle', description: parts[1] || '' };
+
+  if (kind === 'pattern') {
+    const pattern = DRUM_PATTERN_BY_ID.get(body);
+    if (!pattern) return unknown(line.trim());
+    return { type: 'pattern', pattern, label: pattern.title, instruments: ['drums'], description: parts[1] || '' };
+  }
 
   if (kind === 'arpeggio' || kind === 'scalemap') {
     const words = body.split(/\s+/);
@@ -219,7 +229,7 @@ export function topicSearchText(topic) {
     if (block.items) return block.items.flatMap((item) => [item.text, ...(item.children ?? [])]);
     if (block.type === 'shapes') return [...block.items.map((item) => item.name), block.description ?? ''];
     if (block.type === 'pitches') return [block.label, block.description ?? ''];
-    if (['voicings', 'arpeggio', 'scalemap'].includes(block.type)) return [block.label, block.description ?? ''];
+    if (['voicings', 'arpeggio', 'scalemap', 'pattern'].includes(block.type)) return [block.label, block.description ?? ''];
     return [block.text ?? ''];
   })].join(' ').toLowerCase();
 }

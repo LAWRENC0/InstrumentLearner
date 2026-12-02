@@ -5,11 +5,13 @@ const INSTRUMENTS = [
   { id: 'guitar', label: 'Guitar' },
   { id: 'trumpet', label: 'Trumpet' },
   { id: 'piano', label: 'Piano' },
+  { id: 'drums', label: 'Drums' },
   { id: 'earTraining', label: 'Ear Training' },
   { id: 'theory', label: 'Theory' },
 ];
 
 const TRUMPET_MODES = ['Register & Intonation', 'Register Graph', 'Scale Fingering Chart', 'Interval Shift', 'Melodies'];
+const DRUM_MODES = ['Patterns', 'Metronome'];
 const PIANO_MODES = [
   'Guess the Note', 'Build Scale', 'Guess the Scale',
   'Recognize Chord', 'Build Chord', 'Recognize Interval', 'Build Interval', 'Chord Inversions',
@@ -22,6 +24,7 @@ export function modesFor(instrument, guitarModes) {
   if (instrument === 'guitar') return guitarModes;
   if (instrument === 'trumpet') return TRUMPET_MODES;
   if (instrument === 'piano') return PIANO_MODES;
+  if (instrument === 'drums') return DRUM_MODES;
   if (instrument === 'theory') return ['Browse topics'];
   return EAR_MODES;
 }
