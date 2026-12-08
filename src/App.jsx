@@ -1,5 +1,7 @@
 import { useDeferredValue, useRef, useState } from 'react';
-import HeaderSelector, { INSTRUMENTS } from './components/HeaderSelector';
+import HeaderSelector, { INSTRUMENTS, modesFor } from './components/HeaderSelector';
+import ModePicker from './components/ModePicker';
+import { PARSED_KNOWLEDGE } from './knowledge/parseKnowledge';
 import DottedGlow from './components/DottedGlow';
 import Icon from './components/icons';
 import GuitarTrainer from './components/GuitarTrainer';
@@ -469,6 +471,9 @@ function App() {
   const [pianoMode, setPianoMode] = useState('Guess the Note');
   const [drumMode, setDrumMode] = useState('Patterns');
   const [earTrainingMode, setEarTrainingMode] = useState('Interval Recognition');
+  // After choosing an instrument (or Theory) a menu of its modes (or theory files) is shown first.
+  const [picking, setPicking] = useState(false);
+  const [theoryFile, setTheoryFile] = useState(PARSED_KNOWLEDGE[0].id);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [intervalDisplay, setIntervalDisplay] = useState('both');
   const [showFretNumbers, setShowFretNumbers] = useShowFretNumbers();
@@ -494,11 +499,14 @@ function App() {
   const closeControls = () => setControlsOpen(false);
   const changeInstrument = (next) => {
     setInstrument(next);
+    setPicking(true);
     setControlsOpen(false);
   };
   const changeMode = (next) => {
     modeSetters[instrument]?.(next);
+    setPicking(false);
   };
+  const pickTheoryFile = (id) => { setTheoryFile(id); setPicking(false); };
 
   const isGuitar = instrument === 'guitar';
   // The navigation updates at once; the new screen is built in the background (interruptibly),
@@ -509,6 +517,7 @@ function App() {
     pianoMode: useDeferredValue(pianoMode),
     drumMode: useDeferredValue(drumMode),
     earTrainingMode: useDeferredValue(earTrainingMode),
+    picking: useDeferredValue(picking),
   };
 
   return (
@@ -516,13 +525,13 @@ function App() {
       <DottedGlow />
       <HeaderSelector
         instrument={instrument}
-        mode={currentMode}
+        mode={picking ? null : currentMode}
         guitarModes={MODES}
         difficulty={trainer.difficulty}
-        difficulties={isGuitar && trainer.mode === 'Fill in the Chords' ? CHORD_DIFFICULTIES : []}
+        difficulties={isGuitar && !picking && trainer.mode === 'Fill in the Chords' ? CHORD_DIFFICULTIES : []}
         exercise={trainer.scaleTriadExercise}
-        exercises={isGuitar && trainer.mode === 'Scale & Triads' ? SCALE_TRIAD_EXERCISES : []}
-        onHome={() => { setInstrument(null); setControlsOpen(false); }}
+        exercises={isGuitar && !picking && trainer.mode === 'Scale & Triads' ? SCALE_TRIAD_EXERCISES : []}
+        onHome={() => { setInstrument(null); setPicking(false); setControlsOpen(false); }}
         onInstrumentChange={changeInstrument}
         onModeChange={changeMode}
         onDifficultyChange={(next) => trainer.changeDifficulty(next)}
@@ -544,6 +553,12 @@ function App() {
               ))}
             </div>
           </section>
+        ) : shown.picking && shown.instrument === 'theory' ? (
+          <ModePicker key="theory" icon="theory" title="Choose a chapter" onPick={pickTheoryFile}
+            items={PARSED_KNOWLEDGE.map((file) => ({ id: file.id, label: file.title, note: `${file.topics.length} topics` }))} />
+        ) : shown.picking ? (
+          <ModePicker key={shown.instrument} icon={shown.instrument} title="Choose a mode" onPick={changeMode}
+            items={modesFor(shown.instrument, MODES).map((item) => ({ id: item, label: item }))} />
         ) : shown.instrument === 'trumpet' ? (
           <TrumpetTrainer mode={shown.trumpetMode} />
         ) : shown.instrument === 'piano' && shown.pianoMode === 'Chord Builder' ? (
@@ -555,7 +570,7 @@ function App() {
         ) : shown.instrument === 'earTraining' ? (
           <EarTraining key={shown.earTrainingMode} mode={shown.earTrainingMode} />
         ) : shown.instrument === 'theory' ? (
-          <TheoryBrowser />
+          <TheoryBrowser key={theoryFile} initialFile={theoryFile} />
         ) : trainer.mode === 'Chord Builder' ? (
           <ChordBuilder key="guitar-builder" instrument="guitar" />
         ) : trainer.mode === 'Tuner' ? (

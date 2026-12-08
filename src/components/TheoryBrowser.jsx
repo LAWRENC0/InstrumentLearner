@@ -199,8 +199,8 @@ function Blocks({ blocks }) {
 }
 
 // Theory screen: browse the knowledge files by topic, search them, and read a topic.
-export default function TheoryBrowser() {
-  const [fileId, setFileId] = useState(PARSED_KNOWLEDGE[0].id);
+export default function TheoryBrowser({ initialFile = PARSED_KNOWLEDGE[0].id }) {
+  const [fileId, setFileId] = useState(initialFile);
   const [openTopic, setOpenTopic] = useState(null);
   const [query, setQuery] = useState('');
   const listScroll = useRef(0); // where the topic list was scrolled to, restored on Back
