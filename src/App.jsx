@@ -445,7 +445,7 @@ function useGuitarTrainerState() {
   };
 
   return {
-    mode, setMode, difficulty, changeDifficulty, scaleTriadExercise, changeScaleTriadExercise,
+    mode, setMode, difficulty, setDifficulty, changeDifficulty, scaleTriadExercise, setScaleTriadExercise, changeScaleTriadExercise,
     requestNewScale,
     question, selectedNotes, revealNames, answerState, answerMessage,
     guessAnswer, setGuessAnswer,
@@ -502,10 +502,30 @@ function App() {
     setPicking(true);
     setControlsOpen(false);
   };
-  const changeMode = (next) => {
-    modeSetters[instrument]?.(next);
+  // A guitar entry can carry a variant: 'Fill in the Chords|Hard', 'Scale & Triads|Find triad'.
+  const changeMode = (entry) => {
+    const [next, variant] = entry.split('|');
+    if (instrument === 'guitar' && variant) {
+      const nextDifficulty = next === 'Fill in the Chords' ? variant : trainer.difficulty;
+      const nextExercise = next === 'Scale & Triads' ? variant : trainer.scaleTriadExercise;
+      trainer.setMode(next);
+      trainer.setDifficulty(nextDifficulty);
+      trainer.setScaleTriadExercise(nextExercise);
+      trainer.requestNewQuestion(next, nextDifficulty, nextExercise);
+    } else {
+      modeSetters[instrument]?.(next);
+    }
     setPicking(false);
   };
+  // Menu entries; guitar modes with a difficulty or an exercise get one entry per choice.
+  const menuItems = (which) => modesFor(which, MODES).flatMap((item) => {
+    const variants = which !== 'guitar' ? []
+      : item === 'Fill in the Chords' ? CHORD_DIFFICULTIES
+        : item === 'Scale & Triads' ? SCALE_TRIAD_EXERCISES : [];
+    return variants.length
+      ? variants.map((variant) => ({ id: `${item}|${variant}`, label: `${item} · ${variant}` }))
+      : [{ id: item, label: item }];
+  });
   const pickTheoryFile = (id) => { setTheoryFile(id); setPicking(false); };
 
   const isGuitar = instrument === 'guitar';
@@ -526,23 +546,17 @@ function App() {
       <HeaderSelector
         instrument={instrument}
         mode={picking ? null : currentMode}
-        guitarModes={MODES}
-        difficulty={trainer.difficulty}
-        difficulties={isGuitar && !picking && trainer.mode === 'Fill in the Chords' ? CHORD_DIFFICULTIES : []}
-        exercise={trainer.scaleTriadExercise}
-        exercises={isGuitar && !picking && trainer.mode === 'Scale & Triads' ? SCALE_TRIAD_EXERCISES : []}
+        difficulty={isGuitar && trainer.mode === 'Fill in the Chords' ? trainer.difficulty : null}
+        exercise={isGuitar && trainer.mode === 'Scale & Triads' ? trainer.scaleTriadExercise : null}
         onHome={() => { setInstrument(null); setPicking(false); setControlsOpen(false); }}
         onInstrumentChange={changeInstrument}
-        onModeChange={changeMode}
-        onDifficultyChange={(next) => trainer.changeDifficulty(next)}
-        onExerciseChange={(next) => trainer.changeScaleTriadExercise(next)}
       />
 
       <div className="mx-auto max-w-7xl px-4 py-6 md:px-8">
         {shown.instrument === null ? (
           <section className="mx-auto max-w-3xl py-6 text-center md:py-14">
             <h1 className="text-balance text-3xl font-extrabold tracking-tight text-white md:text-5xl">Choose an instrument to begin</h1>
-            <p className="mt-3 text-base text-slate-400 md:text-lg">Pick an instrument, then a mode from the row of chips at the top.</p>
+            <p className="mt-3 text-base text-slate-400 md:text-lg">Pick an instrument, then a mode. Tap the instrument at the top again to return to its modes.</p>
             <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {INSTRUMENTS.map((item) => (
                 <button key={item.id} type="button" data-instrument={item.id} onClick={() => changeInstrument(item.id)}
@@ -558,7 +572,7 @@ function App() {
             items={PARSED_KNOWLEDGE.map((file) => ({ id: file.id, label: file.title, note: `${file.topics.length} topics` }))} />
         ) : shown.picking ? (
           <ModePicker key={shown.instrument} icon={shown.instrument} title="Choose a mode" onPick={changeMode}
-            items={modesFor(shown.instrument, MODES).map((item) => ({ id: item, label: item }))} />
+            items={menuItems(shown.instrument)} />
         ) : shown.instrument === 'trumpet' ? (
           <TrumpetTrainer mode={shown.trumpetMode} />
         ) : shown.instrument === 'piano' && shown.pianoMode === 'Chord Builder' ? (

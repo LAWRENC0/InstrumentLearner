@@ -30,7 +30,7 @@ export function modesFor(instrument, guitarModes) {
   return EAR_MODES;
 }
 
-// Keeps the selected chip or tab in view inside a horizontally scrolling row.
+// Keeps the selected tab in view inside a horizontally scrolling row.
 function useKeepInView(rowRef, key) {
   useLayoutEffect(() => {
     const row = rowRef.current;
@@ -43,34 +43,17 @@ function useKeepInView(rowRef, key) {
   }, [rowRef, key]);
 }
 
-function ChipRow({ label, items, value, onChange }) {
-  return (
-    <div role="group" aria-label={label} className="flex shrink-0 gap-1.5">
-      {items.map((item) => (
-        <button key={item} type="button" aria-pressed={value === item} onClick={() => onChange(item)} className="nav-chip">
-          {item}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// Top navigation: instruments as pill tabs with a sliding highlight, then the instrument's modes
-// (and, for guitar, difficulty and exercise) as a row of chips. Both rows scroll sideways on phones.
+// Top navigation: instruments as pill tabs with a sliding highlight (the row scrolls sideways on phones).
+// Choosing an instrument, even the current one, opens its menu of modes.
 export default function HeaderSelector({
-  instrument, mode, guitarModes, difficulty, difficulties, exercise, exercises,
-  onHome, onInstrumentChange, onModeChange, onDifficultyChange, onExerciseChange,
+  instrument, mode, difficulty, exercise, onHome, onInstrumentChange,
 }) {
   const headerRef = useRef(null);
   const tabsRef = useRef(null);
-  const modesRef = useRef(null);
   const pillRef = useRef(null);
   const pillAt = useRef(null); // last { left, width } of the highlight
   const instrumentLabel = INSTRUMENTS.find((item) => item.id === instrument)?.label;
-  const instrumentModes = modesFor(instrument, guitarModes);
-  const showDifficulty = instrument === 'guitar' && difficulties?.length > 0;
-  const showExercise = instrument === 'guitar' && exercises?.length > 0;
-  const subtitle = [mode, showDifficulty ? difficulty : null, showExercise ? exercise : null].filter(Boolean).join(' · ');
+  const subtitle = [mode, difficulty, exercise].filter(Boolean).join(' · ');
   const theoryTopic = useFeedbackTopic();
   const where = [instrument === null ? 'Start screen' : instrumentLabel, instrument === null ? null : subtitle,
     instrument === 'theory' ? theoryTopic : null].filter(Boolean).join(' › ');
@@ -99,7 +82,6 @@ export default function HeaderSelector({
     return () => observer.disconnect();
   }, [instrument]);
   useKeepInView(tabsRef, instrument);
-  useKeepInView(modesRef, `${instrument}${mode}${difficulty}${exercise}`);
 
   // Sticky panels further down the page sit just below the header.
   useLayoutEffect(() => {
@@ -111,7 +93,6 @@ export default function HeaderSelector({
     return () => observer.disconnect();
   }, []);
 
-  const hasChips = instrumentModes.length > 1 || showDifficulty || showExercise;
   return (
     <header ref={headerRef} className="header-fade sticky top-0 z-40 px-3 pb-2 pt-3 md:px-6">
       <nav aria-label="Instruments" className="nav-bar mx-auto flex max-w-7xl items-center gap-1 rounded-full p-1.5">
@@ -140,23 +121,6 @@ export default function HeaderSelector({
           <Icon name="feedback" className="h-[18px] w-[18px]" />
         </a>
       </nav>
-      {hasChips && (
-        <div ref={modesRef} className="no-scrollbar relative mx-auto mt-2 flex max-w-7xl items-center gap-1.5 overflow-x-auto px-1 pb-1">
-          {instrumentModes.length > 1 && <ChipRow label="Mode" items={instrumentModes} value={mode} onChange={onModeChange} />}
-          {showDifficulty && (
-            <>
-              <span className="mx-1 h-5 w-px shrink-0 bg-white/15" aria-hidden="true" />
-              <ChipRow label="Difficulty" items={difficulties} value={difficulty} onChange={onDifficultyChange} />
-            </>
-          )}
-          {showExercise && (
-            <>
-              <span className="mx-1 h-5 w-px shrink-0 bg-white/15" aria-hidden="true" />
-              <ChipRow label="Exercise" items={exercises} value={exercise} onChange={onExerciseChange} />
-            </>
-          )}
-        </div>
-      )}
     </header>
   );
 }
