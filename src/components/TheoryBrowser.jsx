@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PARSED_KNOWLEDGE, parseInline, topicSearchText } from '../knowledge/parseKnowledge';
 import ChordShapes, { PitchShapes } from './ChordShapes';
 import CircleOfFifths from './CircleOfFifths';
@@ -58,6 +58,26 @@ function Callout({ label, text }) {
       </p>
       <p><Inline text={text} /></p>
     </aside>
+  );
+}
+
+// The Sources line of a topic, folded into a pill; opened, it shows the line as usual.
+function Sources({ text }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-6">
+      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}
+        className="glass-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-300">
+        Sources
+        <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} fill="none"
+          stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <p className="mt-3 max-w-[68ch] text-base leading-[1.75] text-[#d5dce6] md:text-[17px]"><Inline text={text.replace(/^Sources:\s*/, '')} /></p>
+      )}
+    </div>
   );
 }
 
@@ -170,6 +190,7 @@ function Blocks({ blocks }) {
       );
     }
     if (block.type === 'callout') return <Callout key={index} label={block.label} text={block.text} />;
+    if (block.type === 'p' && block.text.startsWith('Sources:')) return <Sources key={index} text={block.text} />;
     if (block.type === 'p') {
       return <p key={index} className="mt-3 max-w-[68ch] text-base leading-[1.75] text-[#d5dce6] md:text-[17px]"><Inline text={block.text} /></p>;
     }
@@ -182,6 +203,7 @@ export default function TheoryBrowser() {
   const [fileId, setFileId] = useState(PARSED_KNOWLEDGE[0].id);
   const [openTopic, setOpenTopic] = useState(null);
   const [query, setQuery] = useState('');
+  const listScroll = useRef(0); // where the topic list was scrolled to, restored on Back
 
   const file = PARSED_KNOWLEDGE.find((item) => item.id === fileId);
   // Tell the feedback button which file and topic are on screen.
@@ -209,6 +231,12 @@ export default function TheoryBrowser() {
     return order.map((name) => ({ name, items: byName.get(name) }));
   }, [visibleTopics]);
 
+  // A topic opens at its top; Back returns to the same place in the list.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: openTopic === null ? listScroll.current : 0, behavior: 'instant' });
+  }, [openTopic]);
+  const openAt = (index) => { listScroll.current = window.scrollY; setOpenTopic(index); };
+
   if (openTopic !== null) {
     const topic = file.topics[openTopic];
     return (
@@ -218,10 +246,10 @@ export default function TheoryBrowser() {
           ← Back to {file.title}
         </button>
         <section className="reading p-5 md:p-10">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[var(--accent)]">
-            {file.title}{topic.group ? ` · ${topic.group}` : ''}
-          </p>
-          <h2 className="mt-2 text-balance text-[26px] font-extrabold leading-tight tracking-tight text-white md:text-[34px]">{topic.title}</h2>
+          {topic.group && (
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-[var(--accent)]">{topic.group}</p>
+          )}
+          <h2 className="text-balance text-[26px] font-extrabold leading-tight tracking-tight text-white md:text-[34px]">{topic.title}</h2>
           <span className="mt-3 block h-1 w-14 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-2)]" aria-hidden="true" />
           <div className="mt-5">
             <Blocks blocks={topic.blocks} />
@@ -248,12 +276,6 @@ export default function TheoryBrowser() {
           className="field mt-3 w-full px-4 py-3 text-sm" />
       </section>
 
-      {!needle && file.intro.length > 0 && (
-        <section className="reading p-5 md:p-8">
-          <Blocks blocks={file.intro} />
-        </section>
-      )}
-
       {visibleTopics.length === 0 && (
         <p className="glass p-5 text-sm text-slate-300">No topic matches “{query}”.</p>
       )}
@@ -264,7 +286,7 @@ export default function TheoryBrowser() {
           </h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {group.items.map(({ topic, index }) => (
-              <button key={topic.title} type="button" onClick={() => setOpenTopic(index)}
+              <button key={topic.title} type="button" onClick={() => openAt(index)}
                 className="glass-btn px-4 py-4 text-left text-sm font-semibold text-slate-100">
                 {topic.title}
               </button>

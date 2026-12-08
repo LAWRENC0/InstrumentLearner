@@ -7,7 +7,6 @@ import {
 } from '../utils/chordBuilder';
 import { guitarShapesForPcs, pianoMidisForPcs } from '../utils/voicings';
 import { NOTE_NAMES } from '../utils/musicTheory';
-import { useShowFretNumbers } from '../utils/preferences';
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -43,9 +42,24 @@ function Chip({ active, onClick, children, disabled = false, title }) {
 function Group({ title, children }) {
   return (
     <div className="space-y-2">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">{title}</p>
+      {title && <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">{title}</p>}
       {children}
     </div>
+  );
+}
+
+// Small button that opens one option picker; it shows the current choice.
+function PickerButton({ label, value, open, onClick }) {
+  return (
+    <button type="button" onClick={onClick} aria-expanded={open} aria-pressed={open}
+      className="glass-btn flex items-center gap-1.5 px-3 py-2 text-left text-xs font-semibold text-slate-100">
+      <span className="text-slate-400">{label}</span>
+      {value && <span className="text-white">{value}</span>}
+      <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} fill="none"
+        stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </button>
   );
 }
 
@@ -54,7 +68,7 @@ function Group({ title, children }) {
 export default function ChordBuilder({ instrument }) {
   const [history, setHistory] = useState([INITIAL]);
   const [shapeIndex, setShapeIndex] = useState(0);
-  const [showFretNumbers, setShowFretNumbers] = useShowFretNumbers();
+  const [picker, setPicker] = useState(null); // the option picker that is open, if any
   const state = history[history.length - 1];
   const described = describeState(state);
   const pcs = stateTones(state);
@@ -96,126 +110,53 @@ export default function ChordBuilder({ instrument }) {
   const bassLetter = state.bass === null ? null : NOTE_NAMES[state.bass][0];
   const bassAccidental = state.bass === null ? 0 : accidentalOf(NOTE_NAMES[state.bass]);
 
+  const toggle = (id) => setPicker((current) => (current === id ? null : id));
+  const pickers = [
+    { id: 'root', label: 'Root', value: state.rootName },
+    { id: 'colour', label: 'Colour', value: COLOURS.find((item) => item.id === state.colour)?.label },
+    { id: 'seventh', label: 'Seventh', value: SEVENTHS.find((item) => item.id === state.seventh)?.label },
+    { id: 'extensions', label: 'Extensions', value: [state.ninth ? '9' : null, state.fifth ? null : 'no 5'].filter(Boolean).join(', ') || 'none' },
+    { id: 'bass', label: 'Bass', value: state.bass === null ? 'root' : state.bassName },
+    { id: 'move', label: 'Move to…', value: null },
+  ];
+
   return (
-    <div className="space-y-4">
-      <section className="glass p-5 text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[var(--accent)]">Chord builder</p>
-        <p className="mt-2 text-4xl font-bold text-white">{described.primary}</p>
-        {described.alternatives.length > 0 && (
-          <p className="mt-2 text-sm text-slate-300">(also: {described.alternatives.join(', ')})</p>
-        )}
-        <p className="mt-2 text-xs text-slate-400">
-          {state.bass === null || state.bass === state.root ? 'Root position' : inversionLabel(state)}
-          {' · '}
-          notes: {pcs.map((pc) => NOTE_NAMES[pc]).join(' ')}
-        </p>
-      </section>
-
-      <section className="glass space-y-5 p-5">
-        <Group title="Root">
-          <div className="grid grid-cols-7 gap-1">
-            {LETTERS.map((item) => (
-              <Chip key={item} active={letter === item} onClick={() => setRoot(item, accidental)}>{item}</Chip>
-            ))}
-          </div>
-          <div className="grid grid-cols-3 gap-1">
-            {ACCIDENTALS.map((item) => (
-              <Chip key={item.id} active={accidental === item.id} onClick={() => setRoot(letter, item.id)}>{item.label}</Chip>
-            ))}
-          </div>
-        </Group>
-
-        <Group title="Colour">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {COLOURS.map((item) => (
-              <Chip key={item.id} active={state.colour === item.id} onClick={() => push({ colour: item.id })}>{item.label}</Chip>
-            ))}
-          </div>
-        </Group>
-
-        <Group title="Seventh">
-          <div className="grid grid-cols-4 gap-2">
-            {SEVENTHS.map((item) => (
-              <Chip key={item.id} active={state.seventh === item.id} onClick={() => push({ seventh: item.id })}>{item.label}</Chip>
-            ))}
-          </div>
-        </Group>
-
-        <Group title="Extensions">
-          <div className="grid grid-cols-2 gap-2">
-            <Chip active={state.ninth} onClick={() => push({ ninth: !state.ninth })}>9th: {state.ninth ? 'on' : 'off'}</Chip>
-            <Chip active={state.fifth} onClick={() => push({ fifth: !state.fifth })}>5th: {state.fifth ? 'on' : 'off'}</Chip>
-          </div>
-        </Group>
-
-        <Group title="Bass (slash chord)">
-          <div className="grid grid-cols-8 gap-1">
-            <Chip active={state.bass === null} onClick={clearBass}>Root</Chip>
-            {LETTERS.map((item) => (
-              <Chip key={item} active={bassLetter === item} onClick={() => setBass(item, bassAccidental)}>{item}</Chip>
-            ))}
-          </div>
-          <div className="grid grid-cols-3 gap-1">
-            {ACCIDENTALS.map((item) => (
-              <Chip key={item.id} active={state.bass !== null && bassAccidental === item.id}
-                disabled={state.bass === null}
-                onClick={() => setBass(bassLetter, item.id)}>{item.label}</Chip>
-            ))}
-          </div>
-        </Group>
-      </section>
-
-      <section className="glass space-y-4 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-slate-300">
-            Inversion: <span className="font-semibold text-white">{state.bass === null || state.bass === state.root ? 'root position' : inversionLabel(state)}</span>
-            {instrument === 'guitar' && shapes.length > 0 && (
-              <span className="ml-2 text-xs text-slate-400">shape {(shapeIndex % shapes.length) + 1} of {shapes.length}</span>
+    <div className="space-y-3">
+      {/* Compact bar above the fretboard: the chord and its actions stay in view together. */}
+      <section className="glass flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
+        <div className="min-w-[14rem] flex-1">
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-2xl font-bold leading-tight text-white">{described.primary}</span>
+            {described.alternatives.length > 0 && (
+              <span className="text-xs text-slate-300">(also: {described.alternatives.join(', ')})</span>
             )}
           </p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => pushState(nextInversion(state))}
-              className="btn-accent px-4 py-2.5 text-sm">
-              Next inversion
-            </button>
-            {instrument === 'guitar' && shapes.length > 1 && (
-              <button type="button" onClick={() => setShapeIndex((value) => value + 1)}
-                className="glass-btn px-4 py-2.5 text-sm font-semibold text-slate-100">
-                Next shape
-              </button>
-            )}
-            <button type="button" onClick={undo} disabled={history.length === 1}
-              className="glass-btn px-4 py-2.5 text-sm font-semibold text-slate-100 disabled:opacity-40">
-              Undo
-            </button>
-          </div>
+          <p className="text-xs text-slate-400">
+            {state.bass === null || state.bass === state.root ? 'Root position' : inversionLabel(state)}
+            {' · '}
+            notes: {pcs.map((pc) => NOTE_NAMES[pc]).join(' ')}
+            {instrument === 'guitar' && shapes.length > 0 && ` · shape ${(shapeIndex % shapes.length) + 1} of ${shapes.length}`}
+          </p>
         </div>
-        <Group title="Move to…">
-          <div className="grid gap-2 sm:grid-cols-2">
-            {MOVES.map((move) => (
-              <button key={move.id} type="button" disabled={!move.available(state)} title={move.hint}
-                onClick={() => pushState(move.apply(state))}
-                className="glass-btn px-4 py-3 text-left disabled:opacity-40">
-                <span className="block text-sm font-semibold text-slate-100">{move.label}</span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-400">{move.hint}</span>
-              </button>
-            ))}
-          </div>
-        </Group>
+        <div className="flex shrink-0 gap-1.5">
+          <button type="button" onClick={() => pushState(nextInversion(state))}
+            className="btn-accent px-3 py-2 text-xs">
+            Next inversion
+          </button>
+          {instrument === 'guitar' && shapes.length > 1 && (
+            <button type="button" onClick={() => setShapeIndex((value) => value + 1)}
+              className="glass-btn px-3 py-2 text-xs font-semibold text-slate-100">
+              Next shape
+            </button>
+          )}
+          <button type="button" onClick={undo} disabled={history.length === 1}
+            className="glass-btn px-3 py-2 text-xs font-semibold text-slate-100 disabled:opacity-40">
+            Undo
+          </button>
+        </div>
       </section>
 
       <section className="glass p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-            {instrument === 'guitar' ? 'Shape on the fretboard' : 'Keys'}
-          </p>
-          {instrument === 'guitar' && (
-            <button type="button" onClick={() => setShowFretNumbers((value) => !value)} aria-pressed={showFretNumbers}
-              className="glass-btn px-3 py-1.5 text-xs font-semibold text-slate-100">
-              {showFretNumbers ? 'Hide fret numbers' : 'Show fret numbers'}
-            </button>
-          )}
-        </div>
         {instrument === 'guitar' ? (
           shapeMissing ? (
             <p className="text-sm text-slate-400">No guitar shape for these notes within the neck. Try another inversion or colour.</p>
@@ -234,6 +175,83 @@ export default function ChordBuilder({ instrument }) {
             missedKeys={new Set()} answerState="idle" onToggle={noop} revealNames focusMidi={null}
             resetKey={history.length}
           />
+        )}
+      </section>
+
+      <section className="glass space-y-4 p-4">
+        <div className="flex flex-wrap justify-center gap-2">
+          {pickers.map((item) => (
+            <PickerButton key={item.id} label={item.label} value={item.value} open={picker === item.id} onClick={() => toggle(item.id)} />
+          ))}
+        </div>
+
+        {picker === 'root' && (
+          <Group>
+            <div className="grid grid-cols-7 gap-1">
+              {LETTERS.map((item) => (
+                <Chip key={item} active={letter === item} onClick={() => setRoot(item, accidental)}>{item}</Chip>
+              ))}
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {ACCIDENTALS.map((item) => (
+                <Chip key={item.id} active={accidental === item.id} onClick={() => setRoot(letter, item.id)}>{item.label}</Chip>
+              ))}
+            </div>
+          </Group>
+        )}
+
+        {picker === 'colour' && (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {COLOURS.map((item) => (
+              <Chip key={item.id} active={state.colour === item.id} onClick={() => push({ colour: item.id })}>{item.label}</Chip>
+            ))}
+          </div>
+        )}
+
+        {picker === 'seventh' && (
+          <div className="grid grid-cols-4 gap-2">
+            {SEVENTHS.map((item) => (
+              <Chip key={item.id} active={state.seventh === item.id} onClick={() => push({ seventh: item.id })}>{item.label}</Chip>
+            ))}
+          </div>
+        )}
+
+        {picker === 'extensions' && (
+          <div className="grid grid-cols-2 gap-2">
+            <Chip active={state.ninth} onClick={() => push({ ninth: !state.ninth })}>9th: {state.ninth ? 'on' : 'off'}</Chip>
+            <Chip active={state.fifth} onClick={() => push({ fifth: !state.fifth })}>5th: {state.fifth ? 'on' : 'off'}</Chip>
+          </div>
+        )}
+
+        {picker === 'bass' && (
+          <Group title="Bass (slash chord)">
+            <div className="grid grid-cols-8 gap-1">
+              <Chip active={state.bass === null} onClick={clearBass}>Root</Chip>
+              {LETTERS.map((item) => (
+                <Chip key={item} active={bassLetter === item} onClick={() => setBass(item, bassAccidental)}>{item}</Chip>
+              ))}
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {ACCIDENTALS.map((item) => (
+                <Chip key={item.id} active={state.bass !== null && bassAccidental === item.id}
+                  disabled={state.bass === null}
+                  onClick={() => setBass(bassLetter, item.id)}>{item.label}</Chip>
+              ))}
+            </div>
+          </Group>
+        )}
+
+        {picker === 'move' && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {MOVES.map((move) => (
+              <button key={move.id} type="button" disabled={!move.available(state)} title={move.hint}
+                onClick={() => pushState(move.apply(state))}
+                className="glass-btn px-4 py-3 text-left disabled:opacity-40">
+                <span className="block text-sm font-semibold text-slate-100">{move.label}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-slate-400">{move.hint}</span>
+              </button>
+            ))}
+          </div>
         )}
       </section>
 
