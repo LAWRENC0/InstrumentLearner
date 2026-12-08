@@ -29,14 +29,14 @@ function Inline({ text }) {
 function ListItems({ items, ordered }) {
   const Tag = ordered ? 'ol' : 'ul';
   return (
-    <Tag className={`mt-3 space-y-2 text-[15px] leading-relaxed text-slate-300 ${ordered ? 'list-decimal pl-6' : 'list-none'}`}>
+    <Tag className={`mt-3 max-w-[68ch] space-y-2 text-base leading-[1.75] text-[#d5dce6] md:text-[17px] ${ordered ? 'list-decimal pl-6 marker:font-semibold marker:text-[var(--accent)]' : 'list-none'}`}>
       {items.map((item, itemIndex) => (
-        <li key={itemIndex} className={ordered ? '' : 'relative pl-5 before:absolute before:left-1 before:top-[0.7em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-[var(--accent)]'}>
+        <li key={itemIndex} className={ordered ? 'pl-1' : 'relative pl-6 before:absolute before:left-1 before:top-[0.68em] before:h-[7px] before:w-[7px] before:rotate-45 before:rounded-[2px] before:bg-[var(--accent)]'}>
           <Inline text={item.text} />
           {item.children?.length > 0 && (
-            <ul className="mt-2 space-y-1.5 border-l border-white/10 pl-4 text-[14px] text-slate-400">
+            <ul className="mt-2 space-y-1.5 border-l-2 border-white/10 pl-4 text-[0.94em] text-[#aab4c3]">
               {item.children.map((child, childIndex) => (
-                <li key={childIndex} className="relative pl-3 before:absolute before:left-0 before:top-[0.6em] before:h-1 before:w-1 before:rounded-full before:bg-slate-500">
+                <li key={childIndex} className="relative pl-3.5 before:absolute before:left-0 before:top-[0.72em] before:h-[5px] before:w-[5px] before:rounded-full before:bg-slate-500">
                   <Inline text={child} />
                 </li>
               ))}
@@ -52,8 +52,8 @@ function ListItems({ items, ordered }) {
 function Callout({ label, text }) {
   const isExercise = label === 'Exercise';
   return (
-    <aside className={`mt-4 rounded-2xl border-l-4 bg-slate-950/40 px-4 py-3 text-[15px] leading-relaxed text-slate-200 ${isExercise ? 'border-amber-300' : 'border-[var(--accent)]'}`}>
-      <p className={`mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] ${isExercise ? 'text-amber-200' : 'text-[var(--accent)]'}`}>
+    <aside className={`mt-5 max-w-[68ch] rounded-2xl border px-4 py-3.5 text-base leading-[1.7] text-slate-100 md:text-[17px] ${isExercise ? 'callout-exercise' : 'callout-example'}`}>
+      <p className={`mb-1 text-[11px] font-bold uppercase tracking-[0.2em] ${isExercise ? 'text-amber-300' : 'text-[var(--accent)]'}`}>
         {label}
       </p>
       <p><Inline text={text} /></p>
@@ -79,7 +79,7 @@ function Diagram({ block }) {
   else figure = <div className="mt-4"><PitchShapes label={block.label} pcs={block.pcs} instruments={block.instruments} /></div>;
   return (
     <>
-      {block.description && <p className="mt-4 text-sm leading-relaxed text-slate-300"><Inline text={block.description} /></p>}
+      {block.description && <p className="mt-4 max-w-[68ch] text-[15px] leading-relaxed text-slate-300"><Inline text={block.description} /></p>}
       {figure}
     </>
   );
@@ -164,15 +164,14 @@ function Blocks({ blocks }) {
     }
     if (block.type === 'h3') {
       return (
-        <h3 key={index} className="mt-7 flex items-center gap-3 text-[17px] font-semibold text-white first:mt-0">
-          <span className="h-5 w-1 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+        <h3 key={index} className="mt-9 text-lg font-bold tracking-tight text-white first:mt-0 md:text-[19px]">
           {block.text}
         </h3>
       );
     }
     if (block.type === 'callout') return <Callout key={index} label={block.label} text={block.text} />;
     if (block.type === 'p') {
-      return <p key={index} className="mt-3 text-[15px] leading-relaxed text-slate-300"><Inline text={block.text} /></p>;
+      return <p key={index} className="mt-3 max-w-[68ch] text-base leading-[1.75] text-[#d5dce6] md:text-[17px]"><Inline text={block.text} /></p>;
     }
     return <ListItems key={index} items={block.items} ordered={block.type === 'ol'} />;
   });
@@ -218,12 +217,13 @@ export default function TheoryBrowser() {
           className="glass-btn px-4 py-2.5 text-sm font-semibold text-slate-100">
           ← Back to {file.title}
         </button>
-        <section className="glass p-5 md:p-8">
+        <section className="reading p-5 md:p-10">
           <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[var(--accent)]">
             {file.title}{topic.group ? ` · ${topic.group}` : ''}
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-white">{topic.title}</h2>
-          <div className="mt-2 border-t border-white/10 pt-2">
+          <h2 className="mt-2 text-balance text-[26px] font-extrabold leading-tight tracking-tight text-white md:text-[34px]">{topic.title}</h2>
+          <span className="mt-3 block h-1 w-14 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-2)]" aria-hidden="true" />
+          <div className="mt-5">
             <Blocks blocks={topic.blocks} />
           </div>
         </section>
@@ -249,7 +249,7 @@ export default function TheoryBrowser() {
       </section>
 
       {!needle && file.intro.length > 0 && (
-        <section className="glass p-5">
+        <section className="reading p-5 md:p-8">
           <Blocks blocks={file.intro} />
         </section>
       )}

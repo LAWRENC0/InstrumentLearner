@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react';
-import HeaderSelector from './components/HeaderSelector';
+import { useDeferredValue, useRef, useState } from 'react';
+import HeaderSelector, { INSTRUMENTS } from './components/HeaderSelector';
+import DottedGlow from './components/DottedGlow';
+import Icon from './components/icons';
 import GuitarTrainer from './components/GuitarTrainer';
 import TrumpetTrainer from './components/TrumpetTrainer';
 import PianoTrainer from './components/PianoTrainer';
@@ -461,13 +463,12 @@ function useGuitarTrainerState() {
 }
 
 function App() {
-  // Nothing is selected on load: the menu opens so the user chooses an instrument first.
+  // Nothing is selected on load: the start screen asks the user to choose an instrument.
   const [instrument, setInstrument] = useState(null);
   const [trumpetMode, setTrumpetMode] = useState('Register & Intonation');
   const [pianoMode, setPianoMode] = useState('Guess the Note');
   const [drumMode, setDrumMode] = useState('Patterns');
   const [earTrainingMode, setEarTrainingMode] = useState('Interval Recognition');
-  const [menuOpen, setMenuOpen] = useState(true);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [intervalDisplay, setIntervalDisplay] = useState('both');
   const [showFretNumbers, setShowFretNumbers] = useShowFretNumbers();
@@ -490,22 +491,29 @@ function App() {
     theory: 'Browse topics',
   }[instrument];
 
-  const closeMenu = () => setMenuOpen(false);
   const closeControls = () => setControlsOpen(false);
-  // Keep the menu open so the user can pick a mode for the new instrument straight away.
   const changeInstrument = (next) => {
     setInstrument(next);
     setControlsOpen(false);
   };
   const changeMode = (next) => {
     modeSetters[instrument]?.(next);
-    setMenuOpen(false);
   };
 
   const isGuitar = instrument === 'guitar';
+  // The navigation updates at once; the new screen is built in the background (interruptibly),
+  // so the tab animation is not frozen while a heavy screen mounts.
+  const shown = {
+    instrument: useDeferredValue(instrument),
+    trumpetMode: useDeferredValue(trumpetMode),
+    pianoMode: useDeferredValue(pianoMode),
+    drumMode: useDeferredValue(drumMode),
+    earTrainingMode: useDeferredValue(earTrainingMode),
+  };
 
   return (
     <div className="app-root min-h-screen text-slate-100" data-instrument={instrument}>
+      <DottedGlow />
       <HeaderSelector
         instrument={instrument}
         mode={currentMode}
@@ -514,35 +522,39 @@ function App() {
         difficulties={isGuitar && trainer.mode === 'Fill in the Chords' ? CHORD_DIFFICULTIES : []}
         exercise={trainer.scaleTriadExercise}
         exercises={isGuitar && trainer.mode === 'Scale & Triads' ? SCALE_TRIAD_EXERCISES : []}
-        menuOpen={menuOpen}
-        onOpenMenu={() => setMenuOpen(true)}
-        onCloseMenu={closeMenu}
+        onHome={() => { setInstrument(null); setControlsOpen(false); }}
         onInstrumentChange={changeInstrument}
         onModeChange={changeMode}
-        onDifficultyChange={(next) => { trainer.changeDifficulty(next); setMenuOpen(false); }}
-        onExerciseChange={(next) => { trainer.changeScaleTriadExercise(next); setMenuOpen(false); }}
+        onDifficultyChange={(next) => trainer.changeDifficulty(next)}
+        onExerciseChange={(next) => trainer.changeScaleTriadExercise(next)}
       />
 
       <div className="mx-auto max-w-7xl px-4 py-6 md:px-8">
-        {instrument === null ? (
-          <section className="glass mx-auto max-w-md p-8 text-center">
-            <p className="text-lg font-semibold text-white">Choose an instrument to begin</p>
-            <p className="mt-2 text-sm text-slate-400">Open the menu and pick an instrument, then a mode.</p>
-            <button type="button" onClick={() => setMenuOpen(true)} className="btn-accent mt-5 px-6 py-3 text-sm">
-              Open menu
-            </button>
+        {shown.instrument === null ? (
+          <section className="mx-auto max-w-3xl py-6 text-center md:py-14">
+            <h1 className="text-balance text-3xl font-extrabold tracking-tight text-white md:text-5xl">Choose an instrument to begin</h1>
+            <p className="mt-3 text-base text-slate-400 md:text-lg">Pick an instrument, then a mode from the row of chips at the top.</p>
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {INSTRUMENTS.map((item) => (
+                <button key={item.id} type="button" data-instrument={item.id} onClick={() => changeInstrument(item.id)}
+                  className="start-tile glass flex flex-col items-center gap-3 px-4 py-6 text-base font-semibold text-white">
+                  <span className="start-icon grid h-14 w-14 place-items-center rounded-2xl"><Icon name={item.id} className="h-7 w-7" /></span>
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </section>
-        ) : instrument === 'trumpet' ? (
-          <TrumpetTrainer mode={trumpetMode} />
-        ) : instrument === 'piano' && pianoMode === 'Chord Builder' ? (
+        ) : shown.instrument === 'trumpet' ? (
+          <TrumpetTrainer mode={shown.trumpetMode} />
+        ) : shown.instrument === 'piano' && shown.pianoMode === 'Chord Builder' ? (
           <ChordBuilder key="piano-builder" instrument="piano" />
-        ) : instrument === 'piano' ? (
-          <PianoTrainer key={pianoMode} mode={pianoMode} />
-        ) : instrument === 'drums' ? (
-          { Patterns: <DrumPatterns />, Fills: <DrumFills />, Metronome: <Metronome /> }[drumMode]
-        ) : instrument === 'earTraining' ? (
-          <EarTraining key={earTrainingMode} mode={earTrainingMode} />
-        ) : instrument === 'theory' ? (
+        ) : shown.instrument === 'piano' ? (
+          <PianoTrainer key={shown.pianoMode} mode={shown.pianoMode} />
+        ) : shown.instrument === 'drums' ? (
+          { Patterns: <DrumPatterns />, Fills: <DrumFills />, Metronome: <Metronome /> }[shown.drumMode]
+        ) : shown.instrument === 'earTraining' ? (
+          <EarTraining key={shown.earTrainingMode} mode={shown.earTrainingMode} />
+        ) : shown.instrument === 'theory' ? (
           <TheoryBrowser />
         ) : trainer.mode === 'Chord Builder' ? (
           <ChordBuilder key="guitar-builder" instrument="guitar" />

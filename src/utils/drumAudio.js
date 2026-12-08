@@ -115,6 +115,25 @@ export function playClick(kind, time) {
   oscillator.stop(time + 0.05);
 }
 
+// A soft tone for melody playback: a sine with a few weaker harmonics, which is easier to hear than a pure sine.
+let toneWave = null;
+export function playTone(midi, time, seconds) {
+  toneWave ??= context.createPeriodicWave(new Float32Array(5), new Float32Array([0, 1, 0.45, 0.25, 0.12]));
+  const oscillator = context.createOscillator();
+  const envelope = context.createGain();
+  oscillator.setPeriodicWave(toneWave);
+  oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+  const end = time + Math.max(0.06, seconds);
+  envelope.gain.setValueAtTime(0, time);
+  envelope.gain.linearRampToValueAtTime(0.3, time + 0.015);
+  envelope.gain.setTargetAtTime(0.22, time + 0.015, 0.08);
+  envelope.gain.setTargetAtTime(0, end - 0.03, 0.015);
+  oscillator.connect(envelope);
+  envelope.connect(master);
+  oscillator.start(time);
+  oscillator.stop(end + 0.1);
+}
+
 let stopCurrent = null;
 
 // Calls play(step, time) a little ahead of time on the audio clock, which keeps the beat steady.

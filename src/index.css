@@ -23,22 +23,40 @@
   --accent: #34d399;
   --accent-2: #2dd4bf;
 }
+[data-instrument="theory"] {
+  --accent: #60a5fa;
+  --accent-2: #a78bfa;
+}
 
 :root {
   color-scheme: dark;
-  font-family: Inter, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --glass-edge: rgba(255, 255, 255, 0.16);
-  --glass-top: rgba(255, 255, 255, 0.13);
-  --glass-bottom: rgba(255, 255, 255, 0.03);
+  font-family: "Inter Variable", Inter, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  --glass-edge: rgba(255, 255, 255, 0.09);
 }
 
-html,
+html {
+  background: #05070f;
+}
+
+/* Transparent so the background canvas behind the app shows through. */
 body,
 #root {
   margin: 0;
   min-height: 100%;
-  background: #050816;
   color: #e2e8f0;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 body {
@@ -50,48 +68,27 @@ button {
   cursor: pointer;
 }
 
-/* ---------- Liquid background ---------- */
-/* Slow-moving colour blobs behind everything, so the glass has something to refract. */
+/* ---------- Background ---------- */
+/* The dotted glow canvas (DottedGlow.jsx) sits behind everything; a soft accent light falls from the top. */
 .app-root {
   position: relative;
   isolation: isolate;
   min-height: 100vh;
-  overflow-x: hidden;
-}
-
-.app-root::before,
-.app-root::after {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  width: 60vmax;
-  height: 60vmax;
-  border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.7;
-  pointer-events: none;
+  overflow-x: clip; /* not hidden: that would stop the sticky header */
 }
 
 .app-root::before {
-  top: -20vmax;
-  left: -15vmax;
-  background: radial-gradient(circle, var(--accent), transparent 65%);
-  animation: blob-a 26s ease-in-out infinite alternate;
-}
-
-.app-root::after {
-  bottom: -25vmax;
-  right: -15vmax;
-  background: radial-gradient(circle, var(--accent-2), transparent 65%);
-  animation: blob-b 32s ease-in-out infinite alternate;
-}
-
-@keyframes blob-a {
-  to { transform: translate3d(12vmax, 8vmax, 0) scale(1.15); }
-}
-
-@keyframes blob-b {
-  to { transform: translate3d(-10vmax, -6vmax, 0) scale(1.1); }
+  content: "";
+  position: fixed;
+  z-index: -20;
+  left: 50%;
+  top: -35vh;
+  width: 110vw;
+  height: 80vh;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 8%, transparent), transparent 65%);
+  pointer-events: none;
+  transition: background 0.4s ease;
 }
 
 @keyframes glass-in {
@@ -110,49 +107,54 @@ button {
 }
 
 @layer components {
-  /* Base glass surface: translucent gradient, blur, bright top edge. */
+  /* Card: dark, slightly see-through, with a faint top highlight. */
   .glass {
     position: relative;
     border-radius: 1.5rem;
     border: 1px solid var(--glass-edge);
-    background: linear-gradient(160deg, var(--glass-top), var(--glass-bottom));
-    backdrop-filter: blur(24px) saturate(170%);
-    -webkit-backdrop-filter: blur(24px) saturate(170%);
-    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+    /* No backdrop blur: blurring the animated background under every card costs a lot on slow machines. */
+    background: rgba(11, 14, 24, 0.84);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px -30px rgba(0, 0, 0, 0.9);
     animation: glass-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
-  /* Heavier glass for floating chrome (top bar, dock, sheets). */
+  /* Solid surface for long text: nothing moves behind the words. */
+  .reading {
+    border-radius: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(11, 14, 24, 0.94);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+    animation: glass-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* Heavier surface for floating chrome (sheets, dialogs). */
   .glass-strong {
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: linear-gradient(160deg, rgba(30, 41, 59, 0.62), rgba(8, 12, 28, 0.55));
-    backdrop-filter: blur(36px) saturate(190%);
-    -webkit-backdrop-filter: blur(36px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(12, 16, 28, 0.9);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
     box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8);
   }
 
-  /* Recessed glass for panels nested inside a card (keyboards, valves, chart tiles). */
+  /* Recessed panel inside a card (keyboards, valves, chart tiles). */
   .glass-inset {
     border-radius: 1.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(2, 6, 23, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(2, 6, 23, 0.5);
     box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.35);
   }
 
-  /* Tappable glass button. */
+  /* Tappable button and chip. */
   .glass-btn {
-    border-radius: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.6);
+    border-radius: 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(20, 25, 39, 0.78);
     transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .glass-btn:hover:not(:disabled) {
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.07));
-    border-color: rgba(255, 255, 255, 0.26);
+    background: rgba(33, 39, 56, 0.85);
+    border-color: rgba(255, 255, 255, 0.2);
   }
 
   .glass-btn:active:not(:disabled) {
@@ -167,23 +169,25 @@ button {
   /* Selected state for chips and toggles. */
   .glass-btn[aria-pressed="true"],
   .glass-btn.is-on {
-    background: linear-gradient(160deg,
-      color-mix(in srgb, var(--accent) 34%, transparent),
-      color-mix(in srgb, var(--accent-2) 16%, transparent));
+    background: color-mix(in srgb, var(--accent) 20%, rgba(14, 18, 30, 0.9));
     border-color: color-mix(in srgb, var(--accent) 75%, transparent);
-    box-shadow: none;
+    color: #fff;
   }
 
-  /* Primary action: accent gradient with a liquid sheen. */
+  /* Primary action: accent gradient with a soft glow. */
   .btn-accent {
     position: relative;
     overflow: hidden;
-    border-radius: 1rem;
+    border-radius: 0.9rem;
     font-weight: 700;
-    color: #020617;
-    background: linear-gradient(160deg, var(--accent), var(--accent-2));
-    box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.6);
+    color: #0b0f1a;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.7);
     transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    filter: brightness(1.08);
   }
 
   .btn-accent:active:not(:disabled) {
@@ -194,15 +198,14 @@ button {
     opacity: 0.4;
   }
 
-  /* Confirm action (Submit): mint glass. */
+  /* Confirm action (Submit): mint. */
   .btn-success {
-    border-radius: 1rem;
+    border-radius: 0.9rem;
     border: 1px solid rgba(52, 211, 153, 0.55);
-    background: linear-gradient(160deg, rgba(52, 211, 153, 0.32), rgba(16, 185, 129, 0.1));
+    background: linear-gradient(160deg, rgba(52, 211, 153, 0.3), rgba(16, 185, 129, 0.1));
     color: #d1fae5;
     font-weight: 700;
-    box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.7);
     transition: transform 0.15s ease, filter 0.2s ease;
   }
 
@@ -216,9 +219,9 @@ button {
 
   /* Text fields. */
   .field {
-    border-radius: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(2, 6, 23, 0.45);
+    border-radius: 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(2, 6, 23, 0.55);
     box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
     color: #f1f5f9;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -241,13 +244,131 @@ button {
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.25);
   }
+
+  /* Example and Exercise boxes in the theory text. */
+  .callout-example {
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--accent) 3%, transparent));
+  }
+
+  .callout-exercise {
+    border-color: rgba(252, 211, 77, 0.28);
+    background: linear-gradient(90deg, rgba(252, 211, 77, 0.12), rgba(252, 211, 77, 0.03));
+  }
+
+  /* Static grid of faint dots behind everything (the lit dots are drawn by DottedGlow.jsx). */
+  .dot-grid {
+    background-image: radial-gradient(circle, rgba(148, 163, 184, 0.3) 1.1px, transparent 1.5px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 10%, transparent 80%);
+    mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 10%, transparent 80%);
+  }
+
+  /* ---------- Navigation ---------- */
+  /* Dark fade behind the sticky header, so scrolled content does not show between the chips. */
+  .header-fade {
+    background: linear-gradient(to bottom, rgba(5, 7, 15, 0.96), rgba(5, 7, 15, 0.92) calc(100% - 0.6rem), rgba(5, 7, 15, 0));
+  }
+
+  .nav-bar {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(12, 16, 28, 0.78);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.85);
+  }
+
+  .brand-dot {
+    background: conic-gradient(from 200deg, var(--accent), var(--accent-2), var(--accent));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  }
+
+  .nav-tab {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 999px;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: #9aa6b8;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .nav-tab:hover {
+    color: #e7ecf3;
+  }
+
+  .nav-tab[aria-pressed="true"] {
+    color: #0b0f1a;
+  }
+
+  /* The highlight that slides to the selected instrument. */
+  .nav-pill {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    left: 0;
+    transform-origin: left center;
+    will-change: transform;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    transition: opacity 0.2s ease;
+  }
+
+  .nav-chip {
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(12, 16, 28, 0.7);
+    padding: 0.45rem 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: #9aa6b8;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .nav-chip:hover {
+    color: #e7ecf3;
+  }
+
+  .nav-chip[aria-pressed="true"] {
+    color: #fff;
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    background: color-mix(in srgb, var(--accent) 20%, rgba(12, 16, 28, 0.85));
+  }
+
+  /* Start screen tiles: each tile shows its instrument's colour. */
+  .start-tile {
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .start-tile:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    box-shadow: 0 16px 30px -20px rgba(0, 0, 0, 0.9);
+  }
+
+  .start-icon {
+    color: #0b0f1a;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-root::before,
-  .app-root::after,
   .glass,
+  .reading,
+  .nav-pill,
   .sheet-anim {
     animation: none !important;
+  }
+  .nav-pill {
+    transition: none;
   }
 }

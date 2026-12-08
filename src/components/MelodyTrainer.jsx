@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import BpmPicker from './BpmPicker';
 import PitchMeter from './PitchMeter';
 import { valveNotation } from './trumpetShared';
+import { playTone, startLoop } from '../utils/drumAudio';
 import { TRUMPET_MELODIES } from '../utils/trumpetMelodies';
 import { formatSlides, formatTrumpetNote, getBestTrumpetConfiguration } from '../utils/trumpetTheory';
 
@@ -25,6 +27,9 @@ export default function MelodyTrainer() {
   const [showWrong, setShowWrong] = useState(true);
   const [position, setPosition] = useState(0);
   const [wrong, setWrong] = useState(false);
+  const [bpm, setBpm] = useState(TRUMPET_MELODIES[0].bpm);
+  const [playing, setPlaying] = useState(null); // index of the note being played back, or null
+  const stopPlayback = useRef(null);
   const progress = useRef({ since: null, usedAttack: -1, movedAt: 0 });
   const currentCell = useRef(null);
 
@@ -46,12 +51,14 @@ export default function MelodyTrainer() {
   const keyName = `${pitchName(60 + melody.tonic + shift - WRITTEN_OFFSET + displayOffset)} ${melody.mode}`;
   const finished = position >= concert.length;
 
+  const stop = () => stopPlayback.current?.();
   const restart = (at = 0) => {
+    stop();
     progress.current = { ...progress.current, since: null };
     setPosition(at);
     setWrong(false);
   };
-  const select = (item) => { setTitle(item.title); setShift(0); restart(); };
+  const select = (item) => { setTitle(item.title); setShift(0); setBpm(item.bpm); restart(); };
   const filter = (nextLevel, nextKind) => {
     setLevel(nextLevel);
     setKind(nextKind);
@@ -86,6 +93,33 @@ export default function MelodyTrainer() {
     progress.current = { since: null, usedAttack: attack, movedAt: time };
     setPosition(position + 1);
   };
+
+  // Plays the melody from the current note at the chosen tempo, with the score's note lengths and rests.
+  const play = () => {
+    const from = finished ? 0 : position;
+    const beat = 60 / bpm;
+    const end = concert.length;
+    const halt = startLoop({
+      play: (step, time) => {
+        const index = from + step;
+        if (index > end) return 1;
+        if (index === end) return 0.05;
+        const length = melody.lengths[index] * beat;
+        playTone(concert[index], time, length * 0.9);
+        return length + (melody.rests[index] ?? 0) * beat;
+      },
+      onStep: (step) => {
+        if (from + step >= end) halt();
+        else setPlaying(from + step);
+      },
+      onStop: () => { setPlaying(null); stopPlayback.current = null; },
+    });
+    stopPlayback.current = halt;
+  };
+  useEffect(() => () => stopPlayback.current?.(), []);
+  useEffect(() => {
+    if (playing !== null) currentCell.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [playing]);
 
   useEffect(() => {
     if (position > 0) currentCell.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -136,7 +170,25 @@ export default function MelodyTrainer() {
         </div>
       </section>
 
-      <div className="sticky top-20 z-30">
+      <section className="glass space-y-3 p-3">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" onClick={playing === null ? play : stop}
+            className="glass-btn px-4 py-2 text-sm font-semibold text-slate-100">
+            {playing === null ? (position > 0 && !finished ? '▶ Listen from this note' : '▶ Listen') : '■ Stop'}
+          </button>
+          {bpm !== melody.bpm && (
+            <button type="button" onClick={() => setBpm(melody.bpm)} className={chip}>Original tempo ({melody.bpm})</button>
+          )}
+        </div>
+        <BpmPicker bpm={bpm} onChange={(value) => { stop(); setBpm(value); }} />
+        <p className="text-center text-xs text-slate-500">
+          {melody.rhythm === 'even'
+            ? 'The source gives no rhythm, so playback uses even notes.'
+            : 'Note lengths come from the source score; the tempo is a suggestion.'}
+        </p>
+      </section>
+
+      <div className="sticky top-[calc(var(--header-h,6rem)+0.5rem)] z-30">
         <PitchMeter formatNote={formatTrumpetNote} noteOffset={displayOffset}
           targetMidi={finished ? null : concert[position]} onlyTarget={!showWrong} onPitch={onPitch} />
       </div>
@@ -148,11 +200,13 @@ export default function MelodyTrainer() {
         <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-8">
           {cells.map((configuration, index) => {
             const current = index === position;
+            const sounding = index === playing;
             return (
-              <button key={index} type="button" ref={current ? currentCell : null} onClick={() => restart(index)}
+              <button key={index} type="button" ref={(playing === null ? current : sounding) ? currentCell : null} onClick={() => restart(index)}
                 aria-current={current ? 'step' : undefined}
                 className={['scroll-mt-40 scroll-mb-24 rounded-xl border px-1 py-2 text-center leading-tight transition-colors',
-                  index < position ? 'border-emerald-300/40 bg-emerald-400/20'
+                  sounding ? 'border-sky-200 bg-sky-400/30'
+                    : index < position ? 'border-emerald-300/40 bg-emerald-400/20'
                     : current && wrong && showWrong ? 'border-red-300 bg-red-500/25'
                       : current ? 'border-amber-200 bg-amber-300/20' : 'border-white/10 bg-slate-950/40'].join(' ')}>
                 {showNames && <span className="block text-base font-bold text-white">{formatTrumpetNote(concert[index] + displayOffset)}</span>}
