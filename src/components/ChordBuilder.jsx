@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Fretboard from './Fretboard';
 import { PianoKeyboard } from './PianoTrainer';
 import ActionBar from './ActionBar';
+import { MiniSwitch } from './Settings';
 import {
   COLOURS, MOVES, SEVENTHS, describeState, inversionLabel, nextInversion, stateTones,
 } from '../utils/chordBuilder';
@@ -69,6 +70,7 @@ export default function ChordBuilder({ instrument }) {
   const [history, setHistory] = useState([INITIAL]);
   const [shapeIndex, setShapeIndex] = useState(0);
   const [picker, setPicker] = useState(null); // the option picker that is open, if any
+  const [openStrings, setOpenStrings] = useState(true);
   const state = history[history.length - 1];
   const described = describeState(state);
   const pcs = stateTones(state);
@@ -77,7 +79,7 @@ export default function ChordBuilder({ instrument }) {
   allowed.add(bassPc);
   // Every note of the chord must sound in a shape, and so must the bass.
   const required = new Set(allowed);
-  const shapes = instrument === 'guitar' ? guitarShapesForPcs(allowed, required, bassPc, 500) : [];
+  const shapes = instrument === 'guitar' ? guitarShapesForPcs(allowed, required, bassPc, 500, { open: openStrings }) : [];
   const shape = shapes.length ? shapes[shapeIndex % shapes.length] : [];
 
   const push = (patch) => {
@@ -110,6 +112,9 @@ export default function ChordBuilder({ instrument }) {
   const bassLetter = state.bass === null ? null : NOTE_NAMES[state.bass][0];
   const bassAccidental = state.bass === null ? 0 : accidentalOf(NOTE_NAMES[state.bass]);
 
+  // Which inversion is shown: 1 = root position; a slash bass outside the chord shows as '–'.
+  const bassIndex = state.bass === null ? 0 : pcs.indexOf(state.bass);
+  const inversionNumber = bassIndex >= 0 ? bassIndex + 1 : '–';
   const toggle = (id) => setPicker((current) => (current === id ? null : id));
   const pickers = [
     { id: 'root', label: 'Root', value: state.rootName },
@@ -135,19 +140,21 @@ export default function ChordBuilder({ instrument }) {
             {state.bass === null || state.bass === state.root ? 'Root position' : inversionLabel(state)}
             {' · '}
             notes: {pcs.map((pc) => NOTE_NAMES[pc]).join(' ')}
-            {instrument === 'guitar' && shapes.length > 0 && ` · shape ${(shapeIndex % shapes.length) + 1} of ${shapes.length}`}
           </p>
         </div>
-        <div className="flex shrink-0 gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           <button type="button" onClick={() => pushState(nextInversion(state))}
             className="btn-accent px-3 py-2 text-xs">
-            Next inversion
+            Next inversion ({inversionNumber}/{pcs.length})
           </button>
           {instrument === 'guitar' && shapes.length > 1 && (
             <button type="button" onClick={() => setShapeIndex((value) => value + 1)}
               className="glass-btn px-3 py-2 text-xs font-semibold text-slate-100">
-              Next shape
+              Next shape ({(shapeIndex % shapes.length) + 1}/{shapes.length})
             </button>
+          )}
+          {instrument === 'guitar' && (
+            <MiniSwitch label="Open strings" checked={openStrings} onChange={(value) => { setOpenStrings(value); setShapeIndex(0); }} />
           )}
           <button type="button" onClick={undo} disabled={history.length === 1}
             className="glass-btn px-3 py-2 text-xs font-semibold text-slate-100 disabled:opacity-40">

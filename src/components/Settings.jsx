@@ -51,3 +51,16 @@ export function Segmented({ options, value, onChange, label, size = 'md' }) {
     </div>
   );
 }
+
+// Compact on/off pill for toolbars: a label with a small switch.
+export function MiniSwitch({ label, checked, onChange }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
+      className="glass-btn flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-100">
+      {label}
+      <span className={`relative h-4 w-7 shrink-0 rounded-full transition-colors ${checked ? 'bg-[var(--accent)]' : 'bg-white/15'}`} aria-hidden="true">
+        <span className={`absolute left-0.5 top-0.5 h-3 w-3 rounded-full bg-white transition-transform ${checked ? 'translate-x-3' : 'translate-x-0'}`} />
+      </span>
+    </button>
+  );
+}

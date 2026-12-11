@@ -88,21 +88,25 @@ const STRING_SETS = (() => {
   return sets;
 })();
 
-export function guitarShapesForPcs(allowed, required, bassPc, limit = 200) {
+// options: open (default true) allows open strings; strings (array of string indexes) uses exactly those
+// strings, one note on each; maxFret (default 12) is the highest fret used.
+export function guitarShapesForPcs(allowed, required, bassPc, limit = 200, options = {}) {
+  const { open = true, strings: onlyStrings = null, maxFret = 12 } = options;
   const sounding = new Set(allowed);
   const mustHave = [...required];
   const found = new Map();
+  const sets = onlyStrings ? [[...onlyStrings].sort((a, b) => a - b)] : STRING_SETS;
 
-  for (const strings of STRING_SETS) {
-    const options = strings.map((string) => {
+  for (const strings of sets) {
+    const fretOptions = strings.map((string) => {
       const frets = [];
-      for (let fret = 0; fret <= 12; fret += 1) {
+      for (let fret = open ? 0 : 1; fret <= maxFret; fret += 1) {
         const pc = noteToMidi(getNoteAtStringFret(string, fret)) % 12;
         if (sounding.has(pc)) frets.push(fret);
       }
       return frets;
     });
-    if (options.some((frets) => frets.length === 0)) continue;
+    if (fretOptions.some((frets) => frets.length === 0)) continue;
 
     const gaps = strings[strings.length - 1] - strings[0] + 1 - strings.length;
     const muted = 6 - strings.length;
@@ -126,7 +130,7 @@ export function guitarShapesForPcs(allowed, required, bassPc, limit = 200) {
         if (!found.has(key) || found.get(key).cost > cost) found.set(key, { cost, positions });
         return;
       }
-      for (const fret of options[index]) {
+      for (const fret of fretOptions[index]) {
         pick[index] = fret;
         walk(index + 1);
       }

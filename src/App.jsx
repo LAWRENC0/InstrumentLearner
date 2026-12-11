@@ -3,8 +3,8 @@ import HeaderSelector, { INSTRUMENTS, modesFor } from './components/HeaderSelect
 import ModePicker from './components/ModePicker';
 
 // What each mode is for, in the mode menu: practising (default), looking around, or a utility.
-const EXPLORE_MODES = new Set(['Fretboard Explorer', 'Register Graph', 'Scale Fingering Chart', 'Patterns', 'Fills']);
-const TOOL_MODES = new Set(['Chord Builder', 'Tuner', 'Metronome']);
+const EXPLORE_MODES = new Set(['Register Graph', 'Scale Fingering Chart', 'Patterns', 'Fills']);
+const TOOL_MODES = new Set(['Chord Builder', 'Inversion Finder', 'Fretboard Explorer', 'Tuner', 'Metronome']);
 const modeGroup = (mode) => (EXPLORE_MODES.has(mode) ? 'Explore' : TOOL_MODES.has(mode) ? 'Tools' : 'Exercises');
 import DottedGlow from './components/DottedGlow';
 import Icon from './components/icons';
@@ -14,6 +14,7 @@ import PianoTrainer from './components/PianoTrainer';
 import EarTraining from './components/EarTraining';
 import TheoryBrowser from './components/TheoryBrowser';
 import ChordBuilder from './components/ChordBuilder';
+import InversionFinder from './components/InversionFinder';
 import GuitarTuner from './components/GuitarTuner';
 import DrumPatterns from './components/DrumPatterns';
 import DrumFills from './components/DrumFills';
@@ -574,6 +575,8 @@ function App() {
           <TheoryBrowser />
         ) : trainer.mode === 'Chord Builder' ? (
           <ChordBuilder key="guitar-builder" instrument="guitar" />
+        ) : trainer.mode === 'Inversion Finder' ? (
+          <InversionFinder />
         ) : trainer.mode === 'Tuner' ? (
           <GuitarTuner />
         ) : (
