@@ -73,7 +73,11 @@ export function chordTonePcs(chord) {
 //   bassPc:   the lowest sounding note.
 // A shape uses between three and six strings (so every string set is tried, with open and fretted
 // notes alike), frets 0 to 12, and a hand span of at most four frets. Shapes that use fewer muted
-// strings, sit on adjacent strings and stay low on the neck rank first. Duplicates are removed.
+// strings, sit on adjacent strings and stay low on the neck rank first.
+// The bass is the note on the lowest string played, and it is also the lowest pitch (an open string
+// sounding below the fretted string under it is not allowed), so what you see at the bottom is the bass.
+// No two shapes are redundant: a shape that is another shape with strings muted (same bass note) is
+// dropped, and of shapes that sound exactly the same notes only the easiest is kept.
 const STRING_SETS = (() => {
   const sets = [];
   for (let mask = 1; mask < 64; mask += 1) {
@@ -113,8 +117,10 @@ export function guitarShapesForPcs(allowed, required, bassPc, limit = 200) {
         }));
         const sounded = new Set(positions.map((p) => noteToMidi(p.note) % 12));
         if (!mustHave.every((pc) => sounded.has(pc))) return;
-        const lowest = positions.reduce((low, p) => (noteToMidi(p.note) < noteToMidi(low.note) ? p : low));
-        if (noteToMidi(lowest.note) % 12 !== bassPc) return;
+        // positions run from the highest string to the lowest, so the last one is the lowest string
+        const bottom = noteToMidi(positions[positions.length - 1].note);
+        if (bottom % 12 !== bassPc) return;
+        if (positions.some((p, i) => i < positions.length - 1 && noteToMidi(p.note) <= bottom)) return;
         const key = positions.map((p) => `${p.string}:${p.fret}`).join(' ');
         const cost = span * 2 + gaps * 3 + muted * 1.5 + pick.reduce((sum, fret) => sum + fret, 0) / 10;
         if (!found.has(key) || found.get(key).cost > cost) found.set(key, { cost, positions });
@@ -127,10 +133,30 @@ export function guitarShapesForPcs(allowed, required, bassPc, limit = 200) {
     };
     walk(0);
   }
-  return [...found.values()]
+  return withoutRedundant([...found.values()])
     .sort((a, b) => a.cost - b.cost)
     .slice(0, limit)
     .map((item) => item.positions);
+}
+
+// Removes shapes that add nothing: one whose notes all appear, on the same strings and frets, in a fuller
+// shape with the same bass note; then, of shapes sounding exactly the same pitches, all but the easiest.
+function withoutRedundant(items) {
+  const frets = items.map((item) => {
+    const row = [-1, -1, -1, -1, -1, -1];
+    item.positions.forEach((p) => { row[p.string] = p.fret; });
+    return row;
+  });
+  const bass = items.map((item) => noteToMidi(item.positions[item.positions.length - 1].note));
+  const size = items.map((item) => item.positions.length);
+  const inside = (a, b) => frets[a].every((fret, string) => fret === -1 || fret === frets[b][string]);
+  const kept = items.filter((_, a) => !items.some((__, b) => b !== a && size[b] > size[a] && bass[b] === bass[a] && inside(a, b)));
+  const bySound = new Map();
+  kept.forEach((item) => {
+    const key = item.positions.map((p) => noteToMidi(p.note)).sort((x, y) => x - y).join(',');
+    if (!bySound.has(key) || bySound.get(key).cost > item.cost) bySound.set(key, item);
+  });
+  return [...bySound.values()];
 }
 
 // The best guitar shape, or [] when none exists.
