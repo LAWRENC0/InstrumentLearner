@@ -743,6 +743,59 @@ Exercise: play G – C – D – C four times, once in each style: reggae skank,
 
 Sources: [Guitar World, Bob Marley rhythm styles](https://guitarworld.com/lessons/bob-marley-reggae-rhythm-guitar); [Splice, reggae chord progressions](https://splice.com/blog/reggae-chord-progressions/); Lilja, [Harmonic function and modality in classic heavy metal](https://uis.brage.unit.no/uis-xmlui/handle/11250/3047843); Open Music Theory v2, "Modal Schemas"; [Slow Players, modes and keys](https://slowplayers.org/modes-keys/).
 
+## Hendrix-style shapes and notes
+@group Styles and progressions
+
+Much of the Hendrix sound comes from the hands: one chord with both thirds, chords fretted with the thumb and decorated while they ring, and lead lines woven into the rhythm part. This topic covers the shapes and notes, not the gear.
+
+{{chords: E7#9 | guitar | The Hendrix chord, E7♯9. The usual voicing, root on string 5 at fret 7, is spelled out below.}}
+
+### The Hendrix chord (7♯9)
+
+- A dominant seventh with a **♯9** added. The ♯9 is the same pitch as the minor third, so the chord holds the **major and the minor third** at once.
+- E7♯9 = E G♯ D G (1, 3, ♭7, ♯9). The fifth is usually left out.
+- The usual shape **(common practice)**: string 5 fret 7 (E), string 4 fret 6 (G♯), string 3 fret 7 (D), string 2 fret 8 (G). The open low E can ring underneath.
+- Songs: **Purple Haze** is the best-known example, and **Foxy Lady** implies it. Live versions of **Voodoo Child (Slight Return)** also use D7♯9 and C7♯9.
+- Hendrix did not invent it: jazz and blues players used it before him, and with the Beatles it is called the "Gretty chord". Rock guitarists name it after him because he favoured it.
+
+### Thumb-over chords and embellishments
+
+- Hendrix often fretted the root on string 6 with the **thumb** instead of barring. **Little Wing** is the usual example.
+- The free fingers then decorate the chord while it rings: hammer-ons and pull-offs to the 2, 4 and 6 above the chord tones. This R&B and soul rhythm style shows the influence of Curtis Mayfield.
+- Example on G **(common practice)**: thumb on string 6 fret 3 (G), string 4 fret 5 (G), string 3 fret 4 (B), string 2 fret 3 (D). Then:
+  - hammer string 3 from fret 4 to fret 5 (B to C, the 4) and pull back;
+  - hammer string 3 from fret 2 to fret 4 (A to B, the 2 to the 3);
+  - add string 2 fret 5 (E, the 6) over the chord.
+
+{{chords: G Gsus4 Gsus2 G6 | guitar | The colours the embellishments move between: the chord, then its 4, its 2 and its 6.}}
+
+### Double stops
+
+- Two-note shapes slid along the neck fill the space between chords **(common practice)**:
+  - **thirds** on strings 3 and 2;
+  - **sixths** on strings 3 and 1, skipping string 2. For example, string 3 fret 9 with string 1 fret 9 (E and C♯).
+- Keep them inside the key or the chord, and slide into them from a fret below.
+
+### Lead: minor pentatonic with the major third
+
+- The lead lines live mostly in the **minor pentatonic** **(common practice)**: E minor pentatonic at the open position and at fret 12 suits the E-based riffs.
+- The 7♯9 chord already holds G (the ♭3) and G♯ (the 3), so a line can bend or hammer the ♭3 up to the 3 and still sit on the chord.
+- **Disputed**: one author calls the 7♯9 the whole blues scale condensed into a single chord. This is one writer's view, but it shows why pentatonic lines fit it.
+
+{{scale: E minor pentatonic | guitar | E minor pentatonic over the whole neck; the G is the ♭3, and G♯ (the 3) is one fret above it.}}
+
+### Rhythm and lead together
+
+- Hendrix mixed chords and lead lines in one part, so it can sound like more than one guitarist.
+- Practise holding a chord shape and filling the gaps with pentatonic notes next to it, then returning to the chord on the beat.
+- Many of his recordings from the last three years of his life are tuned a **half step down** (E♭), reportedly to ease bending and singing. Tune down to play along.
+
+Exercise: play E7♯9 at fret 7 on beats 2 and 4. Between the chords, play E minor pentatonic notes at frets 7 to 10 and bend the G to G♯.
+
+Exercise: hold the thumb-over G and play the three embellishments above in turn, keeping the bass note ringing. Then move the whole thing to C (thumb on string 6 fret 8).
+
+Sources: Wikipedia, [Jimi Hendrix](https://en.wikipedia.org/wiki/Jimi_Hendrix) (thumb fretting and Little Wing, Curtis Mayfield influence, rhythm and lead together, the half-step-down tuning); Wikipedia, [Dominant seventh sharp ninth chord](https://en.wikipedia.org/wiki/Dominant_seventh_sharp_ninth_chord) (the chord, its songs, its history and the "condensed blues scale" view). Exact fingerings and the double-stop and pentatonic advice are general guitar practice.
+
 ## Genre-specific technique
 @group Genres and practice
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import BottomSheet from './BottomSheet';
+import { SettingsList, SettingToggle } from './Settings';
 import ActionBar from './ActionBar';
 import {
   getChordNotes, getPitchClass, getPitchClassName, midiToNote, NOTE_NAMES, noteToMidi,
@@ -311,16 +312,10 @@ export default function PianoTrainer({ mode = 'Guess the Note' }) {
       />
 
       <BottomSheet open={controlsOpen} onClose={() => setControlsOpen(false)} title="Controls">
-        <div className="flex flex-col gap-3">
-          <button type="button" onClick={() => setRevealNames((value) => !value)}
-            className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-            {revealNames ? 'Hide notes' : 'Show notes'}
-          </button>
-          <button type="button" onClick={() => setAudioEnabled((value) => !value)}
-            className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-            Audio {audioEnabled ? 'ON' : 'OFF'}
-          </button>
-        </div>
+        <SettingsList>
+          <SettingToggle label="Show notes" checked={revealNames} onChange={setRevealNames} />
+          <SettingToggle label="Audio" checked={audioEnabled} onChange={setAudioEnabled} />
+        </SettingsList>
       </BottomSheet>
     </div>
   );

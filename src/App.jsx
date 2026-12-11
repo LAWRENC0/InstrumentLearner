@@ -1,7 +1,11 @@
 import { useDeferredValue, useRef, useState } from 'react';
 import HeaderSelector, { INSTRUMENTS, modesFor } from './components/HeaderSelector';
 import ModePicker from './components/ModePicker';
-import { PARSED_KNOWLEDGE } from './knowledge/parseKnowledge';
+
+// What each mode is for, in the mode menu: practising (default), looking around, or a utility.
+const EXPLORE_MODES = new Set(['Fretboard Explorer', 'Register Graph', 'Scale Fingering Chart', 'Patterns', 'Fills']);
+const TOOL_MODES = new Set(['Chord Builder', 'Tuner', 'Metronome']);
+const modeGroup = (mode) => (EXPLORE_MODES.has(mode) ? 'Explore' : TOOL_MODES.has(mode) ? 'Tools' : 'Exercises');
 import DottedGlow from './components/DottedGlow';
 import Icon from './components/icons';
 import GuitarTrainer from './components/GuitarTrainer';
@@ -15,6 +19,7 @@ import DrumPatterns from './components/DrumPatterns';
 import DrumFills from './components/DrumFills';
 import Metronome from './components/Metronome';
 import BottomSheet from './components/BottomSheet';
+import { Segmented, SettingChoice, SettingsList, SettingToggle } from './components/Settings';
 import { parseNoteName } from './utils/noteInput';
 import { useShowFretNumbers } from './utils/preferences';
 import {
@@ -445,7 +450,7 @@ function useGuitarTrainerState() {
   };
 
   return {
-    mode, setMode, difficulty, setDifficulty, changeDifficulty, scaleTriadExercise, setScaleTriadExercise, changeScaleTriadExercise,
+    mode, setMode, difficulty, changeDifficulty, scaleTriadExercise, changeScaleTriadExercise,
     requestNewScale,
     question, selectedNotes, revealNames, answerState, answerMessage,
     guessAnswer, setGuessAnswer,
@@ -473,7 +478,6 @@ function App() {
   const [earTrainingMode, setEarTrainingMode] = useState('Interval Recognition');
   // After choosing an instrument (or Theory) a menu of its modes (or theory files) is shown first.
   const [picking, setPicking] = useState(false);
-  const [theoryFile, setTheoryFile] = useState(PARSED_KNOWLEDGE[0].id);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [intervalDisplay, setIntervalDisplay] = useState('both');
   const [showFretNumbers, setShowFretNumbers] = useShowFretNumbers();
@@ -499,34 +503,21 @@ function App() {
   const closeControls = () => setControlsOpen(false);
   const changeInstrument = (next) => {
     setInstrument(next);
-    setPicking(true);
+    setPicking(next !== 'theory'); // Theory has a single screen: it opens its topics at once.
     setControlsOpen(false);
   };
-  // A guitar entry can carry a variant: 'Fill in the Chords|Hard', 'Scale & Triads|Find triad'.
-  const changeMode = (entry) => {
-    const [next, variant] = entry.split('|');
-    if (instrument === 'guitar' && variant) {
-      const nextDifficulty = next === 'Fill in the Chords' ? variant : trainer.difficulty;
-      const nextExercise = next === 'Scale & Triads' ? variant : trainer.scaleTriadExercise;
-      trainer.setMode(next);
-      trainer.setDifficulty(nextDifficulty);
-      trainer.setScaleTriadExercise(nextExercise);
-      trainer.requestNewQuestion(next, nextDifficulty, nextExercise);
-    } else {
-      modeSetters[instrument]?.(next);
-    }
+  const changeMode = (next) => {
+    modeSetters[instrument]?.(next);
     setPicking(false);
   };
-  // Menu entries; guitar modes with a difficulty or an exercise get one entry per choice.
-  const menuItems = (which) => modesFor(which, MODES).flatMap((item) => {
-    const variants = which !== 'guitar' ? []
-      : item === 'Fill in the Chords' ? CHORD_DIFFICULTIES
-        : item === 'Scale & Triads' ? SCALE_TRIAD_EXERCISES : [];
-    return variants.length
-      ? variants.map((variant) => ({ id: `${item}|${variant}`, label: `${item} · ${variant}` }))
-      : [{ id: item, label: item }];
-  });
-  const pickTheoryFile = (id) => { setTheoryFile(id); setPicking(false); };
+  // The mode menu, grouped by what each mode is for.
+  const menuGroups = (which) => {
+    const modes = modesFor(which, MODES);
+    return ['Exercises', 'Explore', 'Tools']
+      .map((title) => ({ title, items: modes.filter((item) => modeGroup(item) === title).map((item) => ({ id: item, label: item })) }))
+      .filter((group) => group.items.length);
+  };
+
 
   const isGuitar = instrument === 'guitar';
   // The navigation updates at once; the new screen is built in the background (interruptibly),
@@ -556,7 +547,6 @@ function App() {
         {shown.instrument === null ? (
           <section className="mx-auto max-w-3xl py-6 text-center md:py-14">
             <h1 className="text-balance text-3xl font-extrabold tracking-tight text-white md:text-5xl">Choose an instrument to begin</h1>
-            <p className="mt-3 text-base text-slate-400 md:text-lg">Pick an instrument, then a mode. Tap the instrument at the top again to return to its modes.</p>
             <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {INSTRUMENTS.map((item) => (
                 <button key={item.id} type="button" data-instrument={item.id} onClick={() => changeInstrument(item.id)}
@@ -567,12 +557,9 @@ function App() {
               ))}
             </div>
           </section>
-        ) : shown.picking && shown.instrument === 'theory' ? (
-          <ModePicker key="theory" icon="theory" title="Choose a chapter" onPick={pickTheoryFile}
-            items={PARSED_KNOWLEDGE.map((file) => ({ id: file.id, label: file.title, note: `${file.topics.length} topics` }))} />
         ) : shown.picking ? (
           <ModePicker key={shown.instrument} icon={shown.instrument} title="Choose a mode" onPick={changeMode}
-            items={menuItems(shown.instrument)} />
+            groups={menuGroups(shown.instrument)} />
         ) : shown.instrument === 'trumpet' ? (
           <TrumpetTrainer mode={shown.trumpetMode} />
         ) : shown.instrument === 'piano' && shown.pianoMode === 'Chord Builder' ? (
@@ -584,12 +571,22 @@ function App() {
         ) : shown.instrument === 'earTraining' ? (
           <EarTraining key={shown.earTrainingMode} mode={shown.earTrainingMode} />
         ) : shown.instrument === 'theory' ? (
-          <TheoryBrowser key={theoryFile} initialFile={theoryFile} />
+          <TheoryBrowser />
         ) : trainer.mode === 'Chord Builder' ? (
           <ChordBuilder key="guitar-builder" instrument="guitar" />
         ) : trainer.mode === 'Tuner' ? (
           <GuitarTuner />
         ) : (
+          <>
+          {(trainer.mode === 'Fill in the Chords' || trainer.mode === 'Scale & Triads') && (
+            <div className="mb-3 flex justify-center">
+              {trainer.mode === 'Fill in the Chords' ? (
+                <Segmented label="Difficulty" size="sm" options={CHORD_DIFFICULTIES} value={trainer.difficulty} onChange={trainer.changeDifficulty} />
+              ) : (
+                <Segmented label="Exercise" size="sm" options={SCALE_TRIAD_EXERCISES} value={trainer.scaleTriadExercise} onChange={trainer.changeScaleTriadExercise} />
+              )}
+            </div>
+          )}
           <GuitarTrainer
             {...trainer}
             onGuessAnswerChange={(value) => {
@@ -632,46 +629,26 @@ function App() {
             intervalDisplay={intervalDisplay}
             showFretNumbers={showFretNumbers}
           />
+          </>
         )}
       </div>
 
       {isGuitar && (
         <BottomSheet open={controlsOpen} onClose={closeControls} title="Controls">
-          <div className="flex flex-col gap-3">
-            <button type="button" onClick={() => trainer.setRevealNames((value) => !value)}
-              className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-              {trainer.revealNames ? 'Hide notes' : 'Show notes'}
-            </button>
+          <SettingsList>
+            <SettingToggle label="Show notes" checked={trainer.revealNames} onChange={trainer.setRevealNames} />
             {trainer.revealNames && (
-              <button type="button" onClick={() => trainer.setDisplayScaleDegrees((value) => !value)}
-                className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-                {trainer.displayScaleDegrees ? 'Show notes' : 'Show degrees'} ({trainer.displayScaleRoot} {trainer.displayScaleType === 'minor' ? 'min' : 'maj'})
-              </button>
+              <SettingChoice label="Label notes as" value={trainer.displayScaleDegrees} onChange={trainer.setDisplayScaleDegrees}
+                options={[{ value: false, label: 'Note names' },
+                  { value: true, label: `Degrees (${trainer.displayScaleRoot} ${trainer.displayScaleType === 'minor' ? 'min' : 'maj'})` }]} />
             )}
             {trainer.mode === 'Intervals' && (
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Interval shown as</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {[['both', 'Both'], ['name', 'Name'], ['semitones', 'Semitones']].map(([value, label]) => (
-                    <button key={value} type="button" onClick={() => setIntervalDisplay(value)}
-                      aria-pressed={intervalDisplay === value}
-                      className="glass-btn px-2 py-3 text-sm font-semibold text-slate-100">
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <SettingChoice label="Interval shown as" value={intervalDisplay} onChange={setIntervalDisplay}
+                options={[{ value: 'both', label: 'Both' }, { value: 'name', label: 'Name' }, { value: 'semitones', label: 'Semitones' }]} />
             )}
-            <button type="button" onClick={() => setShowFretNumbers((value) => !value)}
-              aria-pressed={showFretNumbers}
-              className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-              {showFretNumbers ? 'Hide fret numbers' : 'Show fret numbers'}
-            </button>
-            <button type="button" onClick={() => trainer.setAudioEnabled((value) => !value)}
-              className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-              Audio {trainer.audioEnabled ? 'ON' : 'OFF'}
-            </button>
-          </div>
+            <SettingToggle label="Fret numbers" checked={showFretNumbers} onChange={setShowFretNumbers} />
+            <SettingToggle label="Audio" checked={trainer.audioEnabled} onChange={trainer.setAudioEnabled} />
+          </SettingsList>
         </BottomSheet>
       )}
     </div>

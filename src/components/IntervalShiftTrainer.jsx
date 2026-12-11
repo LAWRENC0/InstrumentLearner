@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import ActionBar from './ActionBar';
 import BottomSheet from './BottomSheet';
+import { SettingChoice, SettingsList, SettingToggle } from './Settings';
 import PitchMeter from './PitchMeter';
 import { FingeringInput, FingeringLabel, getTrumpetFeedback } from './trumpetShared';
 import {
@@ -115,21 +116,10 @@ export default function IntervalShiftTrainer() {
       />
 
       <BottomSheet open={controlsOpen} onClose={() => setControlsOpen(false)} title="Controls">
-        <p className="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">Task format</p>
-        <div className="mb-6 grid grid-cols-2 gap-2">
-          {SHIFT_FORMATS.map((item) => (
-            <button key={item} type="button" onClick={() => setFormat(item)} aria-pressed={format === item}
-              className={`rounded-xl border px-4 py-3 text-sm font-semibold transition ${format === item
-                ? 'glass-btn is-on text-white'
-                : 'glass-btn text-slate-200'}`}>
-              {item}
-            </button>
-          ))}
-        </div>
-        <button type="button" onClick={() => setShowStart((value) => !value)}
-          className="w-full glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-          {showStart ? 'Hide' : 'Show'} current note name
-        </button>
+        <SettingsList>
+          <SettingChoice label="Task format" options={SHIFT_FORMATS} value={format} onChange={setFormat} />
+          <SettingToggle label="Show current note name" checked={showStart} onChange={setShowStart} />
+        </SettingsList>
       </BottomSheet>
     </div>
   );

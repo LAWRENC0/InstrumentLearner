@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import BottomSheet from './BottomSheet';
+import { SettingsList, SettingToggle } from './Settings';
 import ActionBar from './ActionBar';
 import { getChordNotes, NOTE_NAMES, noteToMidi } from '../utils/musicTheory';
 import {
@@ -268,18 +269,12 @@ export default function EarTraining({ mode = 'Interval Recognition' }) {
       />
 
       <BottomSheet open={controlsOpen} onClose={() => setControlsOpen(false)} title="Controls">
-        <div className="flex flex-col gap-3">
-          <button type="button" onClick={() => setAudioEnabled((enabled) => !enabled)}
-            className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-            Audio {audioEnabled ? 'ON' : 'OFF'}
-          </button>
+        <SettingsList>
+          <SettingToggle label="Audio" checked={audioEnabled} onChange={setAudioEnabled} />
           {mode === 'Chord Quality Recognition' && (
-            <button type="button" onClick={() => setRandomInversion((value) => !value)} aria-pressed={randomInversion}
-              className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-              Random inversions: {randomInversion ? 'ON' : 'OFF'}
-            </button>
+            <SettingToggle label="Random inversions" checked={randomInversion} onChange={setRandomInversion} />
           )}
-        </div>
+        </SettingsList>
       </BottomSheet>
     </div>
   );

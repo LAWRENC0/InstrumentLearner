@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import ActionBar from './ActionBar';
 import BottomSheet from './BottomSheet';
+import { SettingChoice, SettingsList } from './Settings';
 import PitchMeter from './PitchMeter';
 import TrumpetPiano from './TrumpetPiano';
 import { valveNotation } from './trumpetShared';
@@ -99,27 +100,16 @@ export default function PlayNoteTrainer() {
 
       <ActionBar onControls={() => setControlsOpen(true)} onNew={() => ask()} newLabel="Next note" />
       <BottomSheet open={controlsOpen} onClose={() => setControlsOpen(false)} title="Controls">
-        <div className="flex flex-col gap-3">
-          <button type="button" onClick={() => setShowWrong((value) => !value)}
-            className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-            Feedback: {showWrong ? 'show wrong notes' : 'only when correct'}
-          </button>
-          <button type="button" onClick={() => setAutoNext((value) => !value)}
-            className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-            Next note: {autoNext ? 'automatic' : 'manual'}
-          </button>
-          <button type="button" onClick={() => setBbNotation((value) => !value)}
-            className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-            Pitch: {bbNotation ? 'Bb trumpet' : 'concert'}
-          </button>
-          <div className="grid grid-cols-3 gap-2">
-            {RANGES.map((item) => (
-              <button key={item.id} type="button" aria-pressed={range === item.id}
-                onClick={() => { setRange(item.id); ask(item.id); }}
-                className="glass-btn px-2 py-3 text-sm font-semibold text-slate-100">{item.label}</button>
-            ))}
-          </div>
-        </div>
+        <SettingsList>
+          <SettingChoice label="Feedback" value={showWrong} onChange={setShowWrong}
+            options={[{ value: true, label: 'Show wrong notes' }, { value: false, label: 'Only when correct' }]} />
+          <SettingChoice label="Next note" value={autoNext} onChange={setAutoNext}
+            options={[{ value: true, label: 'Automatic' }, { value: false, label: 'Manual' }]} />
+          <SettingChoice label="Pitch" value={bbNotation} onChange={setBbNotation}
+            options={[{ value: true, label: 'B♭ trumpet' }, { value: false, label: 'Concert' }]} />
+          <SettingChoice label="Range" value={range} onChange={(id) => { setRange(id); ask(id); }}
+            options={RANGES.map((item) => ({ value: item.id, label: item.label }))} />
+        </SettingsList>
       </BottomSheet>
     </div>
   );

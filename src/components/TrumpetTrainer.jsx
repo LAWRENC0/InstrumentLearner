@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import BottomSheet from './BottomSheet';
+import { SettingChoice, SettingsList, SettingToggle } from './Settings';
 import ActionBar from './ActionBar';
 import PitchMeter from './PitchMeter';
 import MelodyTrainer from './MelodyTrainer';
@@ -479,18 +480,11 @@ function TrumpetTrainer({ mode = 'Register & Intonation' }) {
       />}
 
       {!chartMode && <BottomSheet open={controlsOpen} onClose={() => setControlsOpen(false)} title="Controls">
-        <div className="flex flex-col gap-3">
-          <button type="button" onClick={() => setBbNotation((current) => !current)}
-            className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-            Pitch: {bbNotation ? 'Bb trumpet' : 'concert'}
-          </button>
-          {!graphMode && (
-            <button type="button" onClick={() => setShowProducedNote((current) => !current)}
-              className="glass-btn px-4 py-3 text-left text-sm font-semibold text-slate-100">
-              {showProducedNote ? 'Hide note' : 'Show note'}
-            </button>
-          )}
-        </div>
+        <SettingsList>
+          <SettingChoice label="Pitch" value={bbNotation} onChange={setBbNotation}
+            options={[{ value: true, label: 'B♭ trumpet' }, { value: false, label: 'Concert' }]} />
+          {!graphMode && <SettingToggle label="Show note" checked={showProducedNote} onChange={setShowProducedNote} />}
+        </SettingsList>
       </BottomSheet>}
 
     </div>
