@@ -178,6 +178,21 @@ Exercise: write a four-part version of I–vi–IV–V–I in C, where each voic
 
 Exercise: play G7 and D♭7 one after the other, with the same hand position, and listen for the half step to C.
 
+### Moving between chords without jumping
+
+- Do not go back to root position for every chord. Look at the keys under the hand first:
+  - Keep the notes that both chords share.
+  - Move each of the others to the nearest note of the next chord.
+- In C, from I to V: C E G becomes B D G. G stays; C and E each move one step down.
+- With a secondary dominant, find the note outside the key first. It usually moves up a half step: in A7 – Dm, the C♯ goes to D.
+- With a linking chord, follow the one voice that climbs: in C – Caug – F, the same finger plays G, G♯ and A.
+
+{{chords: C G/B C | piano | I – V – I under one hand: G stays, and the other two notes move by step.}}
+
+{{chords: C A7/C# Dm | piano | Into ii through its dominant: the bass climbs C – C♯ – D.}}
+
+Exercise: open **Progressions** in the piano section. The last chord stays softly lit in green: use it to find the shortest way to the next one.
+
 ## Progressions at the keyboard
 @group Styles and progressions
 

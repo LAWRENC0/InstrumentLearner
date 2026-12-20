@@ -11,6 +11,7 @@ import Icon from './components/icons';
 import GuitarTrainer from './components/GuitarTrainer';
 import TrumpetTrainer from './components/TrumpetTrainer';
 import PianoTrainer from './components/PianoTrainer';
+import ProgressionTrainer from './components/ProgressionTrainer';
 import EarTraining from './components/EarTraining';
 import TheoryBrowser from './components/TheoryBrowser';
 import ChordBuilder from './components/ChordBuilder';
@@ -565,6 +566,8 @@ function App() {
           <TrumpetTrainer mode={shown.trumpetMode} />
         ) : shown.instrument === 'piano' && shown.pianoMode === 'Chord Builder' ? (
           <ChordBuilder key="piano-builder" instrument="piano" />
+        ) : shown.instrument === 'piano' && shown.pianoMode === 'Progressions' ? (
+          <ProgressionTrainer />
         ) : shown.instrument === 'piano' ? (
           <PianoTrainer key={shown.pianoMode} mode={shown.pianoMode} />
         ) : shown.instrument === 'drums' ? (

@@ -1,7 +1,9 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import BottomSheet from './BottomSheet';
 import { SettingsList, SettingToggle } from './Settings';
 import ActionBar from './ActionBar';
+import { playGroups } from '../utils/chordAudio';
+import { choiceTone, messageTone } from '../utils/answerColours';
 import { getChordNotes, NOTE_NAMES, noteToMidi } from '../utils/musicTheory';
 import {
   createRelationQuestion, invertMidis, INVERSION_NAMES, RELATION_LEVELS, triadMidis,
@@ -25,40 +27,6 @@ const TRIAD_QUALITIES = [['major', 'major'], ['minor', 'minor'], ['augmented', '
 
 const randomItem = (items) => items[Math.floor(Math.random() * items.length)];
 const pitch = (root, offset) => noteToMidi(`${root}4`) + offset;
-
-// Harmonic stack so the sound carries on small speakers and phones. Each group plays
-// together; groups follow one another every `spacing` seconds.
-function playGroups(contextRef, groups, enabled, spacing = 0.8) {
-  if (!enabled || typeof window === 'undefined') return;
-  const AudioCtor = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtor) return;
-  const context = contextRef.current ?? new AudioCtor();
-  contextRef.current = context;
-  const partials = [[1, 1], [2, 0.45], [3, 0.25], [4, 0.12]];
-  groups.forEach((group, index) => {
-    const start = context.currentTime + index * spacing;
-    const peak = 0.16 / Math.sqrt(group.length);
-    group.forEach((midi) => {
-      const frequency = 440 * 2 ** ((midi - 69) / 12);
-      const envelope = context.createGain();
-      envelope.gain.setValueAtTime(0.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(peak, start + 0.02);
-      envelope.gain.exponentialRampToValueAtTime(0.0001, start + 1.1);
-      envelope.connect(context.destination);
-      partials.forEach(([multiple, amount]) => {
-        const oscillator = context.createOscillator();
-        const partialGain = context.createGain();
-        oscillator.type = 'sine';
-        oscillator.frequency.value = frequency * multiple;
-        partialGain.gain.value = amount;
-        oscillator.connect(partialGain);
-        partialGain.connect(envelope);
-        oscillator.start(start);
-        oscillator.stop(start + 1.15);
-      });
-    });
-  });
-}
 
 function createQuestion(mode, { level = 'Easy', randomInversion = false } = {}) {
   const root = randomItem(NOTE_NAMES.map((_, index) => index));
@@ -115,7 +83,6 @@ export default function EarTraining({ mode = 'Interval Recognition' }) {
   const [message, setMessage] = useState('');
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [controlsOpen, setControlsOpen] = useState(false);
-  const audioRef = useRef(null);
 
   const isRelation = mode === 'Chord Relation Recognition';
   const isHard = isRelation && level === 'Hard';
@@ -141,10 +108,18 @@ export default function EarTraining({ mode = 'Interval Recognition' }) {
 
   const playQuestion = () => {
     const groups = question.groups ?? question.notes.map((note) => [note]);
-    playGroups(audioRef, groups, audioEnabled, isRelation ? 1.4 : 0.8);
+    if (audioEnabled) playGroups(groups, isRelation ? 1.4 : 0.8);
   };
 
   const pick = (value) => { setAnswer(value); setAnswerState('idle'); setMessage(''); };
+
+  // The value of the right answer button.
+  const expected = isRelation ? question.second.label
+    : mode === 'Interval Recognition' ? String(question.semitones)
+      : mode === 'Diatonic Note Recognition' ? question.degree
+        : mode === 'Chord Quality Recognition' ? question.quality
+          : String(question.inversion);
+  const submitted = answerState === 'submitted';
 
   const submit = () => {
     if (isHard) {
@@ -158,7 +133,7 @@ export default function EarTraining({ mode = 'Interval Recognition' }) {
     if (answer === '') { setMessage('Choose an answer first.'); return; }
 
     if (isRelation) {
-      const correct = answer === question.second.label;
+      const correct = answer === expected;
       setMessage(correct
         ? `Correct. The second chord is ${question.second.label}.`
         : `Not quite. The second chord is ${question.second.label} (${NOTE_NAMES[question.second.root]} ${question.second.quality}). The first chord was ${question.first.label}.`);
@@ -166,12 +141,6 @@ export default function EarTraining({ mode = 'Interval Recognition' }) {
       return;
     }
 
-    const expected = mode === 'Interval Recognition'
-      ? String(question.semitones)
-      : mode === 'Diatonic Note Recognition'
-        ? question.degree
-        : mode === 'Chord Quality Recognition' ? question.quality
-          : String(question.inversion);
     const correct = answer === expected;
     let explanation;
     if (mode === 'Interval Recognition') explanation = question.label;
@@ -210,7 +179,7 @@ export default function EarTraining({ mode = 'Interval Recognition' }) {
             Key: {question.tonic !== undefined ? `${NOTE_NAMES[question.tonic]} ${question.type}` : ''}
           </p>
         )}
-        {message && <p className="mt-2 text-sm text-cyan-200">{message}</p>}
+        {message && <p className={`mt-2 text-sm ${messageTone(message)}`} role="status">{message}</p>}
       </section>
 
       <section className="glass p-5 text-center">
@@ -236,7 +205,7 @@ export default function EarTraining({ mode = 'Interval Recognition' }) {
             {NOTE_NAMES.map((name, index) => (
               <button key={name} type="button" onClick={() => { setHardRoot(index); setAnswerState('idle'); setMessage(''); }}
                 aria-pressed={hardRoot === index}
-                className="glass-btn px-2 py-3 text-sm font-semibold text-slate-100">
+                className={`glass-btn px-2 py-3 text-sm font-semibold text-slate-100 ${choiceTone(submitted, hardRoot === index, question.second.root === index)}`}>
                 {name}
               </button>
             ))}
@@ -245,7 +214,7 @@ export default function EarTraining({ mode = 'Interval Recognition' }) {
             {[['major', 'Major'], ['minor', 'Minor']].map(([value, label]) => (
               <button key={value} type="button" onClick={() => { setHardQuality(value); setAnswerState('idle'); setMessage(''); }}
                 aria-pressed={hardQuality === value}
-                className="glass-btn px-3 py-3 text-sm font-semibold text-slate-100">
+                className={`glass-btn px-3 py-3 text-sm font-semibold text-slate-100 ${choiceTone(submitted, hardQuality === value, question.second.quality === value)}`}>
                 {label}
               </button>
             ))}
@@ -255,7 +224,7 @@ export default function EarTraining({ mode = 'Interval Recognition' }) {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
           {choices.map(([value, label]) => (
             <button key={value} type="button" onClick={() => pick(value)} aria-pressed={answer === value}
-              className="glass-btn px-3 py-3 text-sm font-semibold text-slate-100">
+              className={`glass-btn px-3 py-3 text-sm font-semibold text-slate-100 ${choiceTone(submitted, answer === value, value === expected)}`}>
               {label}
             </button>
           ))}

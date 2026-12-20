@@ -298,6 +298,38 @@ Chord symbols:
 
 Exercise: for each chord of C major's diatonic set, write its seventh, ninth, eleventh and thirteenth.
 
+## How the dominant seventh works
+@group Chords
+
+- A dominant seventh **is** a major chord, with one note added: C7 is C E G (C major) plus B♭.
+- The added note is a **minor** seventh. Take Cmaj7 (C E G B), lower the seventh by a half step, and you have C7 (C E G B♭).
+- That one half step changes the job of the chord:
+  - Cmaj7 can rest. It sounds like a place to stay.
+  - C7 wants to move. It sounds like a question.
+
+{{chords: Cmaj7 C7 F | piano guitar | Cmaj7, then the seventh drops a half step to make C7, then C7 leads to F.}}
+
+### Why it pulls
+
+- The third and the seventh of C7 (E and B♭) are a **tritone** apart, the most restless interval in the chord.
+- Each of the two moves by a half step, in opposite directions, into F major: E rises to F, and B♭ falls to A.
+- Into F minor, E still rises to F, and B♭ falls a whole step to A♭.
+
+### Where it leads
+
+- A dominant seventh leads to the chord whose root is **a fifth below** it (the same as a fourth above): C7 to F, G7 to C, A7 to D.
+- The name comes from the scale: the fifth degree is called the **dominant**, and in a major key the chord built on it is the only one that gets this seventh naturally.
+- So C7 is not the home chord of C major. It is the V of F.
+- Exception: in the blues, dominant sevenths are used as resting chords too (see **The blues**).
+
+Example: in C major, G7 is G B D F. B rises to C, F falls to E, and G stays: the C chord.
+
+Exercise: play Cmaj7, lower the seventh to get C7, then play F. Now start from Fmaj7: F7, then B♭. Continue round the circle of fifths.
+
+Exercise: on the piano, play only the third and the seventh of G7 (B and F), then move each a half step to C and E.
+
+Sources: Open Music Theory v2, "Strengthening Endings with V7".
+
 ## Diatonic chords and Roman numerals
 @group Chords
 
@@ -465,6 +497,55 @@ Exercise: replace each secondary dominant in the example with its target chord, 
 Exercise: in F major, write the secondary ii–V into each diatonic chord except the diminished one (for example Am7 – D7 into Gm7).
 
 Sources: Open Music Theory v2, "Tonicization".
+
+## Linking chords with diminished and augmented
+@group Harmonic movement
+
+Diminished and augmented chords are rarely places to stay. They work best as a bridge: one or two notes move by half step, and the next chord feels expected.
+
+### Diminished sevenths: step up by half steps
+
+- When two chords have roots a **whole step apart**, put a diminished seventh on the half step between them.
+- In C major:
+  - C – **C♯°7** – Dm
+  - Dm – **D♯°7** – Em
+  - F – **F♯°7** – G
+  - G – **G♯°7** – Am
+- The root of the diminished chord rises a half step into the root of the next chord.
+- It is a secondary dominant in disguise: C♯°7 (C♯ E G B♭) is A7♭9 without its root A, and A7 is the V of Dm.
+
+{{chords: C C#o7 Dm D#o7 Em | piano guitar | The bass climbs by half steps: each diminished seventh leads into the next chord of the key.}}
+
+- **One chord, four exits:** the notes are evenly spaced, so any of them can act as the root. B°7, D°7, F°7 and G♯°7 are the same four keys, and lead to C, E♭, F♯ and A (major or minor). This makes it a good way to change key.
+- **On the way down** (common practice): Em – E♭°7 – Dm. Here the chord is a passing colour, not a leading-tone chord.
+- **Around one chord:** C – C°7 – C. The root stays and the other notes step away and back. This is the **common-tone** diminished seventh.
+
+### Augmented chords: raise the fifth
+
+- Raise the fifth of a major chord, and that note wants to keep climbing by half step.
+- **From I to IV:** C – **Caug** – F. One voice walks G – G♯ – A.
+- **From I to vi:** C – **Caug** – Am. The same G – G♯ – A, while C and E stay where they are.
+- **From V to I:** G – **Gaug** – C. One voice walks D – D♯ – E, into the third of C major.
+
+{{chords: C Caug F | piano guitar | From I to IV: the fifth climbs G – G♯ – A.}}
+
+{{chords: Dm Gaug C | piano guitar | The augmented V: D♯ rises to E, the third of C.}}
+
+- The augmented triad is evenly spaced too: Caug, Eaug and G♯aug are the same three keys. As an augmented V, it can lead to F, A or C♯.
+
+### Which one to use
+
+- Roots a whole step apart, going up: a diminished seventh in between.
+- A major chord going to the chord a fourth above, or to its relative minor: raise its fifth.
+- A stronger pull, to any major or minor chord: its own dominant seventh (see **Secondary dominants**).
+
+Example: C – Caug – F – F♯°7 – G7 – C uses both. One voice climbs G – G♯ – A, and the bass climbs F – F♯ – G.
+
+Exercise: play C – Am – Dm – G7. Then put C♯°7 before the Dm, and compare it with A7 in the same place.
+
+Exercise: on the piano, open **Progressions** and choose **Links** to practise these moves in different keys.
+
+Sources: Open Music Theory v2, "Common-Tone Diminished Seventh Chords", "Augmented Options" and "Altered and Extended Dominant Chords".
 
 ## Borrowed chords (modal interchange)
 @group Harmonic movement

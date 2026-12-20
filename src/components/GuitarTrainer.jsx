@@ -1,6 +1,7 @@
 import Fretboard from './Fretboard';
 import ActionBar from './ActionBar';
 import { formatIntervalPrompt } from '../utils/questionHelpers';
+import { choiceTone, messageTone } from '../utils/answerColours';
 
 const IDENTIFY_EXERCISES = ['identify-degree', 'identify-fundamental'];
 const ROOT_NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -22,13 +23,8 @@ function DegreeSelector({ question, selectedDegree, answerState, onSelect }) {
           <button key={degree} type="button" onClick={() => onSelect(degree)}
             className={[
               'rounded-lg border px-2 py-2.5 text-sm transition',
-              answerState === 'submitted' && selectedDegree === degree && selectedDegree === question.pentatonicAnswer
-                ? 'border-yellow-200 bg-yellow-300 text-slate-950'
-                : answerState === 'submitted' && selectedDegree === degree
-                  ? 'border-red-200 bg-red-400 text-slate-950'
-                  : selectedDegree === degree
-                    ? 'border-cyan-300 bg-cyan-400/20 text-cyan-100'
-                    : 'glass-btn text-slate-200',
+              selectedDegree === degree ? 'border-cyan-300 bg-cyan-400/20 text-cyan-100' : 'glass-btn text-slate-200',
+              choiceTone(answerState === 'submitted', selectedDegree === degree, degree === question.pentatonicAnswer),
             ].join(' ')}
             aria-pressed={selectedDegree === degree}>
             {degree}
@@ -68,12 +64,13 @@ export default function GuitarTrainer({
             <div className="glass p-4 text-center">
               {prompt && <p className="text-lg font-medium text-white">{prompt}</p>}
               {answerMessage && (
-                <p className="mt-2 text-sm text-cyan-200">{answerMessage}</p>
+                <p className={`mt-2 text-sm ${messageTone(answerMessage)}`} role="status">{answerMessage}</p>
               )}
             </div>
           )}
           <Fretboard
             rootPosition={question.rootPosition} selectedNotes={selectedNotes} answerState={answerState}
+            answeredCorrectly={answerMessage.startsWith('Correct')}
             onToggle={onToggleNote} revealNames={revealNames} boxPositions={question.boxPositions}
             requiredString={question.requiredString} requiredStrings={question.requiredStrings}
             validPositions={question.validPositions} highlightedPosition={question.highlightedPosition}
@@ -104,7 +101,7 @@ export default function GuitarTrainer({
                   {ROOT_NOTES.map((note) => <option key={note} value={note}>{note}</option>)}
                 </select>
                 <button type="button" onClick={onExplorerShowAll} aria-pressed={explorerShowAll}
-                  className={`${TOOL_BUTTON} glass-btn text-amber-200`}>
+                  className={`${TOOL_BUTTON} glass-btn text-cyan-200`}>
                   Matching notes: {explorerShowAll ? 'ON' : 'OFF'}
                 </button>
                 <button type="button" onClick={onExplorerShowScale} aria-pressed={explorerShowScale}

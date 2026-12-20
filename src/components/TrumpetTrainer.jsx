@@ -428,7 +428,7 @@ function TrumpetTrainer({ mode = 'Register & Intonation' }) {
               <p className={[
                 'text-center text-3xl font-bold',
                 result
-                  ? result.quality === 'wrong' ? 'text-red-300' : 'text-amber-300'
+                  ? result.quality === 'wrong' ? 'text-red-300' : result.quality === 'optimal' ? 'text-emerald-300' : 'text-yellow-200'
                   : 'text-cyan-200',
               ].join(' ')}>
                 {producedDisplayNote}{' '}

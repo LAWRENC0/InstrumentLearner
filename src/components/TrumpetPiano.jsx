@@ -42,7 +42,7 @@ export default function TrumpetPiano({ targetMidi, producedMidi, showProducedNot
               className={[
                 'relative h-full w-8 shrink-0 border-r border-slate-500/70',
                 midi === targetDisplayMidi && targetIsInRange
-                  ? 'z-[2] border-2 border-emerald-200 bg-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.9)]'
+                  ? 'z-[2] border-2 border-cyan-100 bg-cyan-300'
                   : 'bg-slate-100',
               ].join(' ')}
             >
@@ -60,7 +60,7 @@ export default function TrumpetPiano({ targetMidi, producedMidi, showProducedNot
               className={[
                 'absolute top-0 z-10 h-12 w-5 -translate-x-1/2 rounded-b border border-slate-950',
                 midi === targetDisplayMidi
-                  ? 'z-20 border-2 border-emerald-200 bg-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.9)]'
+                  ? 'z-20 border-2 border-cyan-100 bg-cyan-300'
                   : 'bg-slate-900',
               ].join(' ')}
               style={{ left: `${whiteIndex * 32}px` }}
@@ -72,7 +72,7 @@ export default function TrumpetPiano({ targetMidi, producedMidi, showProducedNot
             className={[
               'absolute bottom-[-3px] z-20 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-slate-950',
               'transition-[left] duration-300 ease-out',
-              result ? result.quality === 'wrong' ? 'bg-red-400' : 'bg-amber-300' : 'bg-cyan-300',
+              !result ? 'bg-white' : result.quality === 'wrong' ? 'bg-red-400' : result.quality === 'optimal' ? 'bg-emerald-400' : 'bg-yellow-300',
             ].join(' ')}
             style={{ left: `${getPitchPosition(producedMidi)}px` }}
             title="Produced pitch"

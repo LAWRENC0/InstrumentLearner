@@ -15,7 +15,7 @@ const TRUMPET_MODES = ['Register & Intonation', 'Register Graph', 'Scale Fingeri
 const DRUM_MODES = ['Patterns', 'Fills', 'Metronome'];
 const PIANO_MODES = [
   'Guess the Note', 'Build Scale', 'Guess the Scale',
-  'Recognize Chord', 'Build Chord', 'Recognize Interval', 'Build Interval', 'Chord Inversions',
+  'Recognize Chord', 'Build Chord', 'Recognize Interval', 'Build Interval', 'Chord Inversions', 'Progressions',
   'Chord Builder',
 ];
 const EAR_MODES = ['Interval Recognition', 'Diatonic Note Recognition', 'Chord Quality Recognition', 'Chord Inversion Recognition', 'Chord Relation Recognition'];

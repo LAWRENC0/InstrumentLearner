@@ -69,15 +69,17 @@ function stringStyle({ px, wound }) {
   };
 }
 
+// Same colours as every exercise: cyan = given or picked, green = right, red = wrong, yellow = missed.
 const MARKER_STYLES = {
   box: 'bg-cyan-300/30 ring-2 ring-cyan-200/70',
   root: 'bg-cyan-400 text-slate-950 ring-2 ring-cyan-100',
-  selected: 'bg-emerald-300 text-slate-950',
-  correct: 'bg-yellow-300 text-slate-950',
+  selected: 'bg-cyan-300 text-slate-950',
+  correct: 'bg-emerald-300 text-slate-950',
   wrong: 'bg-red-400 text-slate-950',
   missed: 'border-2 border-dashed border-yellow-300 bg-yellow-300/15 text-yellow-100',
-  highlighted: 'bg-amber-300 text-slate-950 ring-2 ring-amber-100',
-  allSelected: 'bg-amber-100/30 ring-1 ring-amber-100/40',
+  alsoRight: 'border-2 border-dashed border-emerald-300 bg-emerald-300/15 text-emerald-100',
+  highlighted: 'bg-cyan-400 text-slate-950 ring-2 ring-cyan-100',
+  allSelected: 'bg-cyan-100/30 ring-1 ring-cyan-100/40',
   dragPreview: 'bg-cyan-100/25 ring-2 ring-cyan-100/70',
   scale: 'bg-sky-300/20 ring-1 ring-sky-200/30',
 };
@@ -86,6 +88,7 @@ function Fretboard({
   rootPosition,
   selectedNotes = [],
   answerState,
+  answeredCorrectly = false, // after submitting: colours the note in question and the other valid spots green
   onToggle,
   revealNames,
   boxPositions = [],
@@ -162,7 +165,12 @@ function Fretboard({
     if (previewKeys.has(key)) return 'dragPreview';
     if (showAllSelectedNotes && selectedPitchClasses.has(getPitchClass(note))) return 'allSelected';
     if (showScaleNotes && scalePitchClasses.includes(getPitchClass(note))) return 'scale';
-    if (submitted && isValid) return 'missed'; // targets the player did not find
+    if (submitted && key === highlightedKey) {
+      if (answeredCorrectly) return 'correct';
+      // When the only target is the note in question (name this note), nothing was missed on the neck.
+      if (validKeys.size === 1) return 'highlighted';
+    }
+    if (submitted && isValid) return answeredCorrectly ? 'alsoRight' : 'missed';
     if (key === highlightedKey) return 'highlighted';
     if (key === rootKey) return 'root';
     if (boxKeys.has(key)) return 'box';
